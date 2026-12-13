@@ -1,6 +1,7 @@
-{% if site.email %}
-  <a href="mailto:{{ site.email | encode_email }}" title="email" aria-label="email"
-    ><i class="fa-solid fa-envelope"></i
+{% comment %} skip_primary=true omits links the homepage already shows as labeled buttons. {% endcomment %}
+{% if site.email and include.skip_primary != true %}
+  <a href="mailto:{{ site.email | encode_email }}" title="Email" aria-label="Email"
+    ><i class="fa-solid fa-envelope" aria-hidden="true"></i
   ></a>
 {% endif %}
 {% if site.telegram_username %}
@@ -16,7 +17,7 @@
 {% if site.orcid_id %}
   <a href="https://orcid.org/{{ site.orcid_id }}" title="ORCID" aria-label="ORCID"><i class="ai ai-orcid"></i></a>
 {% endif %}
-{% if site.scholar_userid %}
+{% if site.scholar_userid and include.skip_primary != true %}
   <a
     href="https://scholar.google.com/citations?user={{ site.scholar_userid }}"
     title="Google Scholar"
@@ -208,11 +209,28 @@
   ></a>
 {% endif %}
 {% if site.wechat_qr %}
-  <button type="button" id="WeChatBtn" title="WeChat" aria-label="Show WeChat QR code">
-    <i class="fa-brands fa-weixin"></i>
+  <button
+    type="button"
+    id="WeChatBtn"
+    title="WeChat"
+    aria-label="Show WeChat QR code"
+    aria-haspopup="dialog"
+    aria-controls="WeChatMod"
+    aria-expanded="false"
+  >
+    <i class="fa-brands fa-weixin" aria-hidden="true"></i>
   </button>
-  <div id="WeChatMod" class="wechat-modal">
-    <img src="{{ site.wechat_qr | prepend: 'assets/img/' | relative_url }}" alt="WeChat QR" id="WeChatQR">
+  <div id="WeChatMod" class="wechat-modal" role="dialog" aria-modal="true" aria-labelledby="WeChatTitle" hidden>
+    <div class="wechat-card">
+      <p id="WeChatTitle" class="wechat-title">Scan to connect on WeChat</p>
+      <img
+        src="{{ site.wechat_qr | prepend: 'assets/img/' | relative_url }}"
+        alt="WeChat QR code"
+        id="WeChatQR"
+        loading="lazy"
+      >
+      <button type="button" class="btn-clean wechat-close">Close</button>
+    </div>
   </div>
   {% include scripts/wechatModal.liquid %}
 {% endif %}

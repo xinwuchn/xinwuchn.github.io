@@ -17,27 +17,30 @@ The publication count is computed client-side from the rendered entries.
 {%- assign gs = site.data.scholar_stats -%}
 
 <div class="pub-overview">
-  <div class="pub-stats">
+  <dl class="pub-stats">
     <div class="pub-stat">
-      <span class="num" id="pub-total">–</span>
-      <span class="label">Publications</span>
+      <dt>Publications</dt>
+      <dd id="pub-total">–</dd>
     </div>
     <div class="pub-stat">
-      <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" target="_blank" rel="noopener" style="text-decoration:none;" title="Updated {{ gs.updated_at }}">
-        <span class="num">{{ gs.citations | default: '–' }}</span>
-        <span class="label">Citations</span>
-      </a>
+      <dt>Citations</dt>
+      <dd>
+        <a class="pub-stat-link" href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" target="_blank" rel="noopener" aria-label="{{ gs.citations | default: 'No' }} citations on Google Scholar">{{ gs.citations | default: '–' }}<i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+      </dd>
     </div>
     <div class="pub-stat">
-      <span class="num">{{ gs.h_index | default: '–' }}</span>
-      <span class="label">h-index</span>
+      <dt>h-index</dt>
+      <dd>{{ gs.h_index | default: '–' }}</dd>
     </div>
     <div class="pub-stat">
-      <span class="num">{{ gs.i10_index | default: '–' }}</span>
-      <span class="label">i10-index</span>
+      <dt>i10-index</dt>
+      <dd>{{ gs.i10_index | default: '–' }}</dd>
     </div>
-  </div>
-  <div class="pub-filters" id="pub-filters">
+  </dl>
+  <p class="pub-stats-note">
+    {% if gs.updated_at %}Citation metrics from Google Scholar, updated {{ gs.updated_at | date: '%b %-d, %Y' }}.{% else %}Citation metrics are temporarily unavailable.{% endif %}
+  </p>
+  <div class="pub-filters" id="pub-filters" role="group" aria-label="Filter publications by my authorship role">
     <button class="pub-filter active" aria-pressed="true" data-filter="all">All <span class="count"></span></button>
     <button class="pub-filter" aria-pressed="false" data-filter="role-first">First author <span class="count"></span></button>
     <button class="pub-filter" aria-pressed="false" data-filter="role-cofirst">Co-first author <span class="count"></span></button>
@@ -48,8 +51,9 @@ The publication count is computed client-side from the rendered entries.
 
 <div class="publications">
 
-<p>
-† : Equal contribution  * : Corresponding  author.
+<p class="pub-legend">
+  <span><sup>†</sup>Equal contribution</span>
+  <span><sup>*</sup>Corresponding author</span>
 </p>
 
 {% bibliography %}

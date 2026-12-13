@@ -1,79 +1,99 @@
 ---
 layout: default
 ---
+{%- if site.title == 'blank' -%}
+  {%- capture full_name -%}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{%- endcapture -%}
+{%- else -%}
+  {%- assign full_name = site.title -%}
+{%- endif -%}
+{%- assign full_name = full_name | split: ' ' | join: ' ' -%}
 <div class="post about-page">
   <article>
     <div class="about-grid">
-      <header class="post-header about-header">
-        <p class="eyebrow">Computational materials science</p>
-        <h1 class="post-title">
-          {% if site.title == 'blank' -%}
-            {{- site.first_name }}
-            {{ site.middle_name }}
-            {{ site.last_name -}}
-          {%- else -%}
-            {{- site.title -}}
-          {%- endif %}
-        </h1>
-        <p class="about-position">
-          {{ page.subtitle -}}
-          <br>
-          <span>{{ page.affiliation }}</span>
+      <header class="about-header">
+        <p class="eyebrow">{{ page.eyebrow | default: 'Computational materials science' }}</p>
+        <h1 class="about-name">{{ full_name }}</h1>
+        <p class="about-role">
+          <span class="about-position">{{ page.subtitle }}</span>
+          {% if page.affiliation %}
+            <span class="about-affiliation">{{ page.affiliation }}</span>
+          {% endif %}
         </p>
-        <div class="profile-links">
-          {% if site.email -%}
-            <a href="mailto:{{ site.email | encode_email }}">Email <span aria-hidden="true">↗</span></a>
-          {%- endif %}
-          {% if site.scholar_userid -%}
-            <a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}"
-              >Google Scholar <span aria-hidden="true">↗</span></a
-            >
-          {%- endif %}
-          <a href="{{ '/cv/' | relative_url }}">Curriculum vitae <span aria-hidden="true">↗</span></a>
+        <div class="about-links">
+          <ul class="about-actions" aria-label="Contact and CV">
+            {% if site.email %}
+              <li>
+                <a class="btn-clean btn-clean--primary" href="mailto:{{ site.email | encode_email }}">
+                  <i class="ti ti-mail" aria-hidden="true"></i>
+                  Email
+                </a>
+              </li>
+            {% endif %}
+            {% if site.scholar_userid %}
+              <li>
+                <a class="btn-clean" href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">
+                  <i class="ti ti-school" aria-hidden="true"></i>
+                  Google Scholar
+                </a>
+              </li>
+            {% endif %}
+            <li>
+              <a class="btn-clean" href="{{ '/cv/' | relative_url }}">
+                <i class="ti ti-file-cv" aria-hidden="true"></i>
+                CV
+              </a>
+            </li>
+          </ul>
+          <div class="about-social" aria-label="Other profiles" role="group">
+            {% include social.liquid skip_primary=true %}
+          </div>
         </div>
       </header>
-      {% if page.profile %}
-        <aside class="profile about-profile" aria-label="Portrait and academic profiles">
-          {% if page.profile.image %}
-            {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-            {% assign portrait_alt = site.first_name | append: ' ' | append: site.last_name %}
-            {% assign portrait_class = 'img-fluid portrait' %}
-            {% if page.profile.image_circular -%}
-              {%- assign portrait_class = portrait_class | append: ' rounded-circle' -%}
-            {%- endif %}
-            {% include figure.liquid loading='eager' path=profile_image_path class=portrait_class sizes='(max-width: 575px) 120px, 220px' alt=portrait_alt cache_bust=true %}
-          {% endif %}
+      {% if page.profile and page.profile.image %}
+        <div class="about-portrait">
+          {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
+          {% assign portrait_alt = 'Portrait of ' | append: full_name %}
+          {% assign portrait_class = 'img-fluid portrait' %}
+          {% if page.profile.image_circular -%}
+            {%- assign portrait_class = portrait_class | append: ' rounded-circle' -%}
+          {%- endif %}
+          {% include figure.liquid loading='eager' path=profile_image_path class=portrait_class sizes='(max-width: 575.98px) 112px, (max-width: 991.98px) 200px, 240px' alt=portrait_alt cache_bust=true %}
           {% if page.profile.more_info %}
             <div class="more-info">{{ page.profile.more_info }}</div>
           {% endif %}
-          <div class="profile-social">{% include social.liquid %}</div>
-        </aside>
+        </div>
       {% endif %}
-      <div class="about-body">{{ content }}</div>
+      <div class="about-body prose">{{ content }}</div>
     </div>
     {% if page.news and site.announcements.enabled %}
       <section class="home-section" aria-labelledby="news-heading">
         <div class="section-heading">
           <h2 id="news-heading">News</h2>
-          <a href="{{ '/news/' | relative_url }}">All news <span aria-hidden="true">↗</span></a>
+          <a class="section-link" href="{{ '/news/' | relative_url }}">
+            All news <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </a>
         </div>
         {% include news.liquid limit=true %}
       </section>
     {% endif %}
     {% if site.latest_posts.enabled %}
-      <section class="home-section">
+      <section class="home-section" aria-labelledby="notes-heading">
         <div class="section-heading">
-          <h2>Latest notes</h2>
-          <a href="{{ '/blog/' | relative_url }}">All notes ↗</a>
+          <h2 id="notes-heading">Latest notes</h2>
+          <a class="section-link" href="{{ '/blog/' | relative_url }}">
+            All notes <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </a>
         </div>
         {% include latest_posts.liquid %}
       </section>
     {% endif %}
     {% if page.selected_papers %}
-      <section class="home-section">
+      <section class="home-section" aria-labelledby="papers-heading">
         <div class="section-heading">
-          <h2>Selected publications</h2>
-          <a href="{{ '/publications/' | relative_url }}">All publications ↗</a>
+          <h2 id="papers-heading">Selected publications</h2>
+          <a class="section-link" href="{{ '/publications/' | relative_url }}">
+            All publications <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </a>
         </div>
         {% include selected_papers.liquid %}
       </section>

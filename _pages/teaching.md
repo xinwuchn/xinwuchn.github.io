@@ -14,24 +14,46 @@ nav_order: 3
 
 {% if site.data.presentations and site.data.presentations != empty %}
 
-<div id="presentations-map"></div>
-<div class="map-legend">
-  <span class="dot" style="background:#88644c"></span>Invited
-  <span class="dot" style="background:#365d74"></span>Talk
-  <span class="dot" style="background:#727a80"></span>Poster
+<div class="map-shell">
+  <div id="presentations-map" role="region" aria-label="Map of presentation locations">
+    <p class="map-fallback">The map could not load. Every talk is listed below.</p>
+  </div>
 </div>
+<ul class="map-legend" aria-label="Map legend">
+  <li><span class="dot dot-invited" aria-hidden="true"></span>Invited talk</li>
+  <li><span class="dot dot-contributed" aria-hidden="true"></span>Contributed talk</li>
+  <li><span class="dot dot-poster" aria-hidden="true"></span>Poster</li>
+</ul>
 
 <script>
 (function () {
   const data = {{ site.data.presentations | jsonify }};
-  const map = L.map('presentations-map', { scrollWheelZoom: false }).setView([20, 10], 2);
+  const mapEl = document.getElementById('presentations-map');
+  // Keep the fallback message if Leaflet is blocked or fails to load.
+  if (typeof L === 'undefined' || !mapEl) return;
+  const fallback = mapEl.querySelector('.map-fallback');
+  if (fallback) fallback.remove();
+  const map = L.map(mapEl, { scrollWheelZoom: false }).setView([20, 10], 2);
   map.on('click', function () { map.scrollWheelZoom.enable(); });
   map.on('mouseout', function () { map.scrollWheelZoom.disable(); });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19
   }).addTo(map);
-  const colorMap = { invited: '#88644c', contributed: '#365d74', poster: '#727a80' };
+  // Marker colours come from the design tokens (_sass/_tokens.scss).
+  const css = getComputedStyle(document.documentElement);
+  const token = function (name, fallbackValue) { return css.getPropertyValue(name).trim() || fallbackValue; };
+  const colorMap = {
+    invited: token('--color-map-invited', '#8b5cf6'),
+    contributed: token('--color-map-contributed', '#3b82f6'),
+    poster: token('--color-map-poster', '#6b7280')
+  };
+  const typeLabel = { invited: 'Invited talk', contributed: 'Contributed talk', poster: 'Poster' };
+  const typeClass = {
+    invited: 'map-popup-type--invited',
+    contributed: 'map-popup-type--contributed',
+    poster: 'map-popup-type--poster'
+  };
   const typeRank = { invited: 0, contributed: 1, poster: 2 };
   function pinIcon(color, count) {
     const gid = 'g-' + color.replace('#','');
@@ -80,28 +102,27 @@ nav_order: 3
       return (b.date || '').toString().localeCompare((a.date || '').toString());
     });
     const dominant = g.items[0].type;
-    const color = colorMap[dominant] || '#365d74';
+    const color = colorMap[dominant] || colorMap.contributed;
     const marker = L.marker([g.lat, g.lng], {
       icon: pinIcon(color, g.items.length),
       title: g.items[0].location,
       alt: g.items[0].location
     }).addTo(map);
-    let html = '';
+    let html = '<div class="map-popup">';
     if (g.items.length > 1) {
-      html += '<div style="font-weight:600;margin-bottom:6px;color:#555;">' +
-              g.items[0].location + ' &middot; ' + g.items.length + ' visits</div>';
+      html += '<div class="map-popup-head">' + g.items[0].location + ' &middot; ' + g.items.length + ' presentations</div>';
     }
-    g.items.forEach(function (t, i) {
+    g.items.forEach(function (t) {
       const dateStr = (t.date || '').toString().substring(0, 7);
-      const badgeColor = colorMap[t.type] || '#365d74';
-      const badgeText = t.type === 'invited' ? 'Invited' : (t.type === 'poster' ? 'Poster' : 'Talk');
-      if (i > 0) html += '<hr style="margin:6px 0;border:none;border-top:1px dashed #ddd;">';
       html +=
-        '<span style="display:inline-block;padding:1px 6px;border-radius:3px;font-size:.7rem;font-weight:700;color:#fff;background:' + badgeColor + ';text-transform:uppercase;">' + badgeText + '</span> ' +
-        '<span style="color:#888;font-size:.75rem;">' + dateStr + '</span><br>' +
-        '<strong>' + t.title + '</strong><br>' +
-        '<em style="color:#666;font-size:.85rem;">' + t.conference + '</em>';
+        '<div class="map-popup-item">' +
+          '<span class="map-popup-type ' + (typeClass[t.type] || typeClass.contributed) + '">' + (typeLabel[t.type] || typeLabel.contributed) + '</span>' +
+          '<span class="map-popup-date">' + dateStr + '</span>' +
+          '<span class="map-popup-title">' + t.title + '</span>' +
+          '<span class="map-popup-venue">' + t.conference + '</span>' +
+        '</div>';
     });
+    html += '</div>';
     marker.bindPopup(html, { maxWidth: 320 });
     bounds.push([g.lat, g.lng]);
   });
@@ -121,7 +142,7 @@ nav_order: 3
   {% for t in items %}
     <div class="talk {% if t.type == 'invited' %}talk-invited{% endif %}">
       <span class="badge-type badge-{{ t.type }}">
-        {% if t.type == 'invited' %}Invited{% elsif t.type == 'poster' %}Poster{% else %}Talk{% endif %}
+        {% if t.type == 'invited' %}Invited talk{% elsif t.type == 'poster' %}Poster{% else %}Contributed talk{% endif %}
       </span>
       <div class="talk-title">{{ t.title }}</div>
       {% if t.authors %}<div class="talk-authors">{{ t.authors | replace: "Xin Wu", "<u>Xin Wu</u>" }}</div>{% endif %}
@@ -131,7 +152,7 @@ nav_order: 3
       {% if t.abstract %}<div class="talk-abstract"><em>{{ t.abstract }}</em></div>{% endif %}
       {% if t.slides %}
         <div class="talk-links mt-1">
-          <a href="{{ t.slides | relative_url }}" target="_blank" rel="noopener">📄 Slides</a>
+          <a class="chip" href="{{ t.slides | relative_url }}" target="_blank" rel="noopener"><i class="ti ti-presentation" aria-hidden="true"></i>Slides</a>
         </div>
       {% endif %}
     </div>

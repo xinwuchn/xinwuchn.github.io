@@ -14,21 +14,27 @@
     </div>
   </footer>
 {% else %}
-  <footer class='sticky-bottom mt-5' role='contentinfo'>
+  {%- capture footer_name -%}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{%- endcapture -%}
+  {%- assign footer_name = footer_name | split: ' ' | join: ' ' -%}
+  <footer class='site-footer sticky-bottom' role='contentinfo'>
     {% if site.newsletter.enabled %}
       {% include scripts/newsletter.liquid %}
     {% endif %}
 
-    <div class='container'>
-      &copy; Copyright {{ site.time | date: '%Y' }}
-      {{ site.first_name }}
-      {{ site.middle_name }}
-      {{ site.last_name }}. {{ site.footer_text }}
-      {% if site.impressum_path %}
-        <a href='{{ site.url }}{{ site.baseurl }}{{ site.impressum_path }}'>Impressum</a>.
-      {% endif %}
+    <div class='container site-footer-inner'>
+      <p>
+        &copy; {{ site.time | date: '%Y' }}
+        {{ footer_name }}.
+        {{ site.footer_text }}
+        {% if site.impressum_path %}
+          <a href='{{ site.url }}{{ site.baseurl }}{{ site.impressum_path }}'>Impressum</a>.
+        {% endif %}
+      </p>
       {% if site.last_updated %}
-        Last updated: {{ 'now' | date: '%B %d, %Y' }}.
+        <p>
+          Last updated
+          <time datetime='{{ 'now' | date: '%Y-%m-%d' }}'>{{ 'now' | date: '%b %-d, %Y' }}</time>
+        </p>
       {% endif %}
     </div>
   </footer>

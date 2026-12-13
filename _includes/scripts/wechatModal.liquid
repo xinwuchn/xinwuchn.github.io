@@ -1,21 +1,38 @@
 {% if site.wechat_qr %}
-  <!-- WeChat Modal -->
+  <!-- WeChat dialog: opens from #WeChatBtn; closes on Close, backdrop click or Escape. -->
   <script>
     (function () {
       const modal = document.getElementById('WeChatMod');
       const trigger = document.getElementById('WeChatBtn');
       if (!modal || !trigger || trigger.dataset.modalReady) return;
       trigger.dataset.modalReady = 'true';
-      trigger.onclick = function () {
-        modal.style.display = 'block';
-      };
-      modal.onclick = function (event) {
-        if (event.target === modal) modal.style.display = 'none';
-      };
+      const closeButton = modal.querySelector('.wechat-close');
+
+      function openModal() {
+        modal.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        if (closeButton) closeButton.focus();
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus();
+      }
+
+      trigger.addEventListener('click', openModal);
+      if (closeButton) closeButton.addEventListener('click', closeModal);
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeModal();
+      });
       document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && modal.style.display === 'block') {
-          modal.style.display = 'none';
-          trigger.focus();
+        if (modal.hidden) return;
+        if (event.key === 'Escape') {
+          closeModal();
+        } else if (event.key === 'Tab' && closeButton) {
+          // The dialog has one control, so keep focus on it.
+          event.preventDefault();
+          closeButton.focus();
         }
       });
     })();

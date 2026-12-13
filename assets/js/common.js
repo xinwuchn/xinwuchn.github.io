@@ -1,19 +1,21 @@
 $(document).ready(function () {
-  // add toggle functionality to abstract, award and bibtex buttons
-  $('a.abstract').click(function () {
-    $(this).parent().parent().find('.abstract.hidden').toggleClass('open');
-    $(this).parent().parent().find('.award.hidden.open').toggleClass('open');
-    $(this).parent().parent().find('.bibtex.hidden.open').toggleClass('open');
-  });
-  $('a.award').click(function () {
-    $(this).parent().parent().find('.abstract.hidden.open').toggleClass('open');
-    $(this).parent().parent().find('.award.hidden').toggleClass('open');
-    $(this).parent().parent().find('.bibtex.hidden.open').toggleClass('open');
-  });
-  $('a.bibtex').click(function () {
-    $(this).parent().parent().find('.abstract.hidden.open').toggleClass('open');
-    $(this).parent().parent().find('.award.hidden.open').toggleClass('open');
-    $(this).parent().parent().find('.bibtex.hidden').toggleClass('open');
+  // add toggle functionality to abstract, award and bibtex buttons:
+  // one panel open per entry, with aria-expanded kept in sync for screen readers.
+  var panelNames = ['abstract', 'award', 'bibtex'];
+  panelNames.forEach(function (name) {
+    $('a.' + name + ', button.' + name).click(function () {
+      var $entry = $(this).parent().parent();
+      panelNames.forEach(function (other) {
+        var $panel = $entry.find('.' + other + '.hidden');
+        if (other === name) {
+          $panel.toggleClass('open');
+        } else {
+          $panel.removeClass('open');
+        }
+        var isOpen = $panel.hasClass('open');
+        $entry.find('a.' + other + ', button.' + other).attr('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    });
   });
   $('a').removeClass('waves-effect waves-light');
 

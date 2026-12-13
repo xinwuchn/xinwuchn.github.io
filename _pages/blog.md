@@ -31,29 +31,20 @@ pagination:
 
 {% if site.display_tags or site.display_categories %}
 
-  <div class="tag-category-list">
+  <nav class="tag-category-list" aria-label="Browse notes by topic">
     <ul class="p-0 m-0">
       {% for tag in site.display_tags %}
         <li>
-          <i class="fa-solid fa-hashtag fa-sm"></i> <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}">{{ tag }}</a>
+          <a class="chip" href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}"><i class="ti ti-hash" aria-hidden="true"></i>{{ tag }}</a>
         </li>
-        {% unless forloop.last %}
-          <p>&bull;</p>
-        {% endunless %}
       {% endfor %}
-      {% if site.display_categories.size > 0 and site.display_tags.size > 0 %}
-        <p>&bull;</p>
-      {% endif %}
       {% for category in site.display_categories %}
         <li>
-          <i class="fa-solid fa-tag fa-sm"></i> <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>
+          <a class="chip" href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}"><i class="ti ti-folder" aria-hidden="true"></i>{{ category }}</a>
         </li>
-        {% unless forloop.last %}
-          <p>&bull;</p>
-        {% endunless %}
       {% endfor %}
     </ul>
-  </div>
+  </nav>
   {% endif %}
 
 {% assign featured_posts = site.posts | where: "featured", "true" %}

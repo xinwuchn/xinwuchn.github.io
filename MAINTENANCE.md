@@ -12,6 +12,7 @@
 4. [发布到线上](#4-发布到线上)
 5. [常见问题](#5-常见问题)
 6. [引用次数是怎么更新的](#6-引用次数是怎么更新的)
+7. [视觉样式维护](#7-视觉样式维护clean-设计系统2026-12)
 
 ---
 
@@ -61,8 +62,9 @@ docker compose up -d --build   # 改了 Dockerfile / Gemfile 后强制重建
 - 文件：`_pages/about.md`
 - 头像图片：`assets/img/Imagephoto.jpg`（frontmatter 的 `profile.image`）
 - subtitle、职位等写在 frontmatter 里，正文用 HTML/Markdown 自由编辑
+- 姓名上方的小标题（眉标）写在 frontmatter 的 `eyebrow`，不写时显示 “Computational materials science”
 
-### 2.2 添加 News（主页滚动公告）
+### 2.2 添加 News（主页 News 列表）
 
 - 目录：`_news/`
 - 新建文件 `announcement_N.md`：
@@ -109,7 +111,7 @@ docker compose up -d --build   # 改了 Dockerfile / Gemfile 后强制重建
     authors: "Xin Wu, Collaborator"    # 可选，"Xin Wu" 自动加下划线
     abstract: "One-line summary."      # 可选
   ```
-- **Invited 报告使用低饱和棕色标签与细竖线标识**
+- **Invited 报告使用紫色标签与紫色左侧细线标识**；Contributed 为蓝色标签，Poster 为灰色标签
 - 页面顶部有一张 **世界地图**，按 `lat`/`lng` 显示参会位置，按类型着色。坐标可从 [latlong.net](https://www.latlong.net/) 或 Google Maps 右键获取
 - Slides PDF 放 `assets/pdf/talks/`（按需 `mkdir`）
 
@@ -427,16 +429,60 @@ Google Scholar 主页
 _最后更新：2026-07-09_
 
 
-## 7. 视觉样式维护（2026-09）
+## 7. 视觉样式维护（Clean 设计系统，2026-12）
 
-- 全站视觉样式集中在 `_sass/_academic.scss`，报告地图的基础样式在 `_sass/_presentations.scss`，由 `assets/css/main.scss` 引入。
-- 字体使用系统无衬线正文与 Georgia 衬线标题，中文有系统字体回退；不依赖 Google Fonts 下载正文字体。
-- 博客正文的阅读栏限制为 780px，与宽幅论文列表分开设置，避免大屏上一行文字过长。
-- 桌面（≥992px）采用 18px 正文基准（`html: 112.5%`），首页导语约 21px，论文标题约 20px，作者信息约 17px；辅助文字使用较深灰色，避免细字与低对比度叠加。
-- 浅色 / 深色的配色变量位于 `_academic.scss` 顶部；正文宽度由 `_config.yml` 的 `max_width` 控制。
-- 首页布局在 `_layouts/about.liquid`：姓名与职位、照片和学术链接、简介 / 研究方向 / 背景、News。职位与机构分别在 `_pages/about.md` 的 `subtitle` 和 `affiliation` 中维护。
-- 导航在所有页面统一显示姓名。页脚跟随内容，不再固定在屏幕底部。
-- 博客顶部的标签和分类入口由 `_config.yml` 的 `display_tags` / `display_categories` 控制，仅添加已有文章的标签和分类，避免链接到未生成的归档。
-- 论文统计仍由原有数据文件生成，筛选按钮会同步 `aria-pressed` 状态；论文、报告、CV 的原始数据无需为样式调整而改写。
-- 样式缓存标识由 `_plugins/cache-bust.rb` 根据 `_sass/`、`assets/css/main.scss` 与 `_config.yml` 内容生成，修改样式后浏览器会请求新版本 CSS。
-- 修改后继续使用 `docker compose up -d`，访问 <http://localhost:8080>。检查桌面、手机窄屏和深色模式；页面重建约需数秒。
+设计依据是 `.claude/skills/clean`（SKILL.md + DESIGN.md）：白底、留白充足、易读，只用一个蓝色强调色；Poppins 标题 + Roboto 正文 + Inconsolata 等宽；8pt 间距；WCAG 2.2 AA。
+
+### 文件分工
+
+- `_sass/_tokens.scss`：唯一的设计令牌来源（颜色、字体、字号、间距、圆角、动效、深色主题），同时把 al-folio 原有的 `--global-*` 变量桥接到这些令牌。
+- `_sass/_academic.scss`：全站组件（导航、按钮、首页、News、论文、CV、博客、正文、弹窗、页脚、响应式、动效、打印）。
+- `_sass/_presentations.scss`：报告页（地图、图例、报告列表、地图弹窗）。
+- `assets/fonts/clean/`：自托管字体（woff2，只含 latin / latin-ext 子集）和 OFL 许可证；`_includes/head.liquid` 预加载 Roboto 与 Poppins 600。中文使用系统字体回退（PingFang SC、Hiragino Sans 等）。
+- 组件里只用语义令牌（如 `var(--color-text-muted)`、`var(--space-24)`），不写裸色值或像素值；需要新值时先加到 `_tokens.scss`。
+- al-folio 原有样式文件（如 `_sass/_tabs.scss`）保持不动，覆盖写在 `_academic.scss`，它在 `assets/css/main.scss` 中最后引入。
+- 正文宽度仍由 `_config.yml` 的 `max_width` 控制；博客正文阅读栏为 `--measure`（720px）。
+
+### 令牌速查
+
+| 类别 | 取值 |
+| --- | --- |
+| 字号 | 12 / 14 / 16 / 20 / 24 / 32 px（`--text-12` … `--text-32`）；正文 16px，长文行高 28px |
+| 字体 | 标题 Poppins 600；正文 Roboto；日期、标签、计数用 Inconsolata |
+| 间距 | 8pt 网格：`--space-8/16/24/32/40/48/64/96`；4 和 12 只用于紧凑控件 |
+| 圆角 | `--radius-sm` 4px（徽章、代码），`--radius-md` 8px（按钮、卡片、图片） |
+| 颜色 | 主色 #3B82F6、辅色 #8B5CF6、成功 #16A34A、警告 #D97706、危险 #DC2626、背景 #FFFFFF、正文 #111827 |
+
+### 颜色与可访问性的取舍
+
+- #3B82F6 在白底上的对比度只有 3.68:1，达不到正文 AA 要求（4.5:1）。所以它只用于非文字元素（焦点环、导航当前项下划线、地图标记、选中边框）；链接和蓝色文字用 `--color-primary-text`（#2563EB，5.17:1）。
+- 辅色、成功色、警告色同理：文字使用更深一级（violet-700 / green-700 / amber-700）。
+- 深色主题由同一调色板推导（背景 #111827、正文 #F9FAFB、链接 #60A5FA），在 `html[data-theme='dark']` 下覆盖语义令牌，组件不用单独写深色样式。
+- 正文、News、博客中的链接保留下划线，不只靠颜色区分。
+
+### 组件约定
+
+- 首页（`_layouts/about.liquid`）：眉标 → 姓名 → 职位 / 机构 → 操作按钮 → 简介 → 研究方向 → News。Email 是唯一的主按钮（实心蓝），Google Scholar 和 CV 为描边按钮；ORCID / ResearchGate / GitHub / 微信为 44×44 图标按钮（`social.liquid` 用 `skip_primary=true` 避免重复显示 Email 和 Scholar）。职位与机构仍在 `_pages/about.md` 的 `subtitle` 和 `affiliation` 中维护。
+- `_pages/about.md` 研究方向列表后的 `{: .interest-grid}` 把列表排成两列卡片（手机上为一列）；删掉这一行即恢复普通列表。
+- News（`_includes/news.liquid`）是 `<ol class="news-list">`，左列为等宽字体日期；没有新闻时显示空状态文案。
+- 论文页：统计数字是 `<dl class="pub-stats">`，引用次数整块链接到 Google Scholar。筛选按钮同步 `aria-pressed`，计数为 0 时自动禁用。Abstract / BibTeX / Award 是 `<button>` 并同步 `aria-expanded`（逻辑在 `assets/js/common.js`）。论文、报告、CV 的原始数据不需要为样式调整而改写。
+- 报告页：地图颜色读取 `--color-map-*` 令牌。地图底图始终是浅色，所以地图弹窗也固定为浅色。地图脚本加载失败时显示提示，下方列表照常可用。
+- 博客：顶部标签和分类入口由 `_config.yml` 的 `display_tags` / `display_categories` 控制，只添加已有文章用到的标签和分类，避免链接到未生成的归档页。文章内的 tabs 使用与导航一致的下划线样式。
+- 导航：宽度小于 768px 时折叠成菜单按钮；当前页带 `aria-current="page"`。页脚跟随内容，不固定在屏幕底部。
+- 焦点与触控：全站统一 2px 蓝色焦点环（`:focus-visible`）；触屏设备（`pointer: coarse`）上所有可点击元素至少 44px 高。
+- 动效：只有 150ms 的颜色过渡；系统开启“减少动态效果”时全部关闭。
+
+### 已知陷阱
+
+- **不要在 `calc()` 里写 `var(--…)`。** 构建时 jekyll-minifier（cssminify2）会把 calc 中的 `--nav-h` 改成 `- - nav - h`，整条声明失效。本地 Docker 预览同样经过压缩，可以复现。需要组合令牌时，在 `_tokens.scss` 顶部的 Sass 变量中计算（例如 `--nav-offset`、`--sticky-top`）。
+- 线上部署会用 PurgeCSS 删除 HTML / JS 中没有出现的类名。只由第三方脚本（如 Leaflet）动态添加的类，不要依赖它写样式；需要的类名必须在 HTML 或内联 JS 中原样出现（如报告页的 `typeClass`）。
+- 样式缓存标识由 `_plugins/cache-bust.rb` 根据 `_sass/`、`assets/css/main.scss` 与 `_config.yml` 生成，修改样式后浏览器会自动请求新版 CSS。
+- **只改 `_sass/` 的推送不会触发部署。** `deploy.yml` 的触发路径不包含 `.scss` 文件。可以和其他文件一起提交，或者推送后在 GitHub 的 Actions 页面手动运行 “Deploy site”。
+
+### 修改后的检查清单
+
+1. `docker compose up -d`，打开 <http://localhost:8080>，等待 Jekyll 重建（约 10 秒）。
+2. 检查桌面（≥1280px）、平板（约 768px）、手机（360–390px）三种宽度，以及深色模式。
+3. 只用键盘 Tab 走一遍：每个可交互元素都有可见焦点环；微信二维码弹窗可用 Esc 关闭，关闭后焦点回到按钮。
+4. 新增颜色前先算对比度：文字至少 4.5:1，图标、边框等非文字元素至少 3:1。
+5. 搜索编译后的 CSS，确认没有 `calc(` 中出现 `var( -  -` 这样的损坏写法。

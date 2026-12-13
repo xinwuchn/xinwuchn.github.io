@@ -2,6 +2,7 @@
 layout: about
 title: About
 permalink: /
+eyebrow: Computational materials science # small label above the name
 subtitle: Project Research Associate
 affiliation: The University of Tokyo
 
@@ -31,6 +32,7 @@ performance, reliability, and safety.
 - Nanoscale heat transfer & thermal management
 - 2D, semiconductor & energy materials
 - Quantum chemistry & first-principles calculations
+{: .interest-grid}
 
 ## Background
 
