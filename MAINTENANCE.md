@@ -111,7 +111,7 @@ docker compose up -d --build   # 改了 Dockerfile / Gemfile 后强制重建
     authors: "Xin Wu, Collaborator"    # 可选，"Xin Wu" 自动加下划线
     abstract: "One-line summary."      # 可选
   ```
-- **Invited 报告使用紫色标签与紫色左侧细线标识**；Contributed 为蓝色标签，Poster 为灰色标签
+- **Invited 报告使用深蓝实心标签和深蓝左侧细线**；Contributed 为浅蓝标签，Poster 为灰色标签。三者同属蓝色系，靠深浅区分
 - 页面顶部有一张 **世界地图**，按 `lat`/`lng` 显示参会位置，按类型着色。坐标可从 [latlong.net](https://www.latlong.net/) 或 Google Maps 右键获取
 - Slides PDF 放 `assets/pdf/talks/`（按需 `mkdir`）
 
@@ -466,7 +466,7 @@ _最后更新：2026-07-09_
 - `_pages/about.md` 研究方向列表后的 `{: .interest-grid}` 把列表排成两列卡片（手机上为一列）；删掉这一行即恢复普通列表。
 - News（`_includes/news.liquid`）是 `<ol class="news-list">`，左列为等宽字体日期；没有新闻时显示空状态文案。
 - 论文页：统计数字是 `<dl class="pub-stats">`，引用次数整块链接到 Google Scholar。筛选按钮同步 `aria-pressed`，计数为 0 时自动禁用。Abstract / BibTeX / Award 是 `<button>` 并同步 `aria-expanded`（逻辑在 `assets/js/common.js`）。论文、报告、CV 的原始数据不需要为样式调整而改写。
-- 报告页：地图颜色读取 `--color-map-*` 令牌。地图底图始终是浅色，所以地图弹窗也固定为浅色。地图脚本加载失败时显示提示，下方列表照常可用。
+- 报告页：三种报告类型都用主色蓝，靠深浅区分，灰度下和色弱读者也能分清。Invited 是深蓝实心标签加左侧细线（`--color-talk-invited`，深色模式改为浅蓝），Contributed 是浅蓝标签，Poster 是灰色标签；地图图钉、图例和弹窗沿用同一套颜色。地图颜色读取 `--color-map-*` 令牌。地图底图始终是浅色，所以地图弹窗也固定为浅色。地图脚本加载失败时显示提示，下方列表照常可用。
 - 博客：顶部标签和分类入口由 `_config.yml` 的 `display_tags` / `display_categories` 控制，只添加已有文章用到的标签和分类，避免链接到未生成的归档页。文章内的 tabs 使用与导航一致的下划线样式。
 - 导航：宽度小于 768px 时折叠成菜单按钮；当前页带 `aria-current="page"`。页脚跟随内容，不固定在屏幕底部。
 - 焦点与触控：全站统一 2px 蓝色焦点环（`:focus-visible`）；触屏设备（`pointer: coarse`）上所有可点击元素至少 44px 高。
@@ -476,6 +476,7 @@ _最后更新：2026-07-09_
 
 - **不要在 `calc()` 里写 `var(--…)`。** 构建时 jekyll-minifier（cssminify2）会把 calc 中的 `--nav-h` 改成 `- - nav - h`，整条声明失效。本地 Docker 预览同样经过压缩，可以复现。需要组合令牌时，在 `_tokens.scss` 顶部的 Sass 变量中计算（例如 `--nav-offset`、`--sticky-top`）。
 - 线上部署会用 PurgeCSS 删除 HTML / JS 中没有出现的类名。只由第三方脚本（如 Leaflet）动态添加的类，不要依赖它写样式；需要的类名必须在 HTML 或内联 JS 中原样出现（如报告页的 `typeClass`）。
+- al-folio 的 `_base.scss` 给所有 `span` 设了正文颜色。第三方组件里的 `span` 在深色模式下可能变成白底白字（Leaflet 的缩放按钮和弹窗关闭按钮就出过这个问题）。修复时用组件容器的 id 限定范围，写 `color: inherit`（见 `_presentations.scss` 中的 `#presentations-map a span`），不要用第三方类名，否则会被 PurgeCSS 删掉。
 - 样式缓存标识由 `_plugins/cache-bust.rb` 根据 `_sass/`、`assets/css/main.scss` 与 `_config.yml` 生成，修改样式后浏览器会自动请求新版 CSS。
 - **只改 `_sass/` 的推送不会触发部署。** `deploy.yml` 的触发路径不包含 `.scss` 文件。可以和其他文件一起提交，或者推送后在 GitHub 的 Actions 页面手动运行 “Deploy site”。
 

@@ -64,6 +64,7 @@ $latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0
   --palette-blue-500: #3b82f6; // skill "primary"
   --palette-blue-600: #2563eb;
   --palette-blue-700: #1d4ed8;
+  --palette-blue-800: #1e40af;
   --palette-blue-950: #172554;
   --palette-violet-50: #f5f3ff;
   --palette-violet-300: #c4b5fd;
@@ -101,6 +102,11 @@ $latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0
   --color-secondary-soft: var(--palette-violet-50);
   --color-neutral-soft: var(--palette-gray-100);
   --color-neutral-text: var(--palette-gray-700); // 9.4:1 on soft
+  // Talk types (Presentations page) share the primary blue and differ by depth:
+  // invited is a solid deep-blue badge, contributed a soft blue one. Depth, not
+  // hue, keeps them apart in grayscale and for colour-blind readers.
+  --color-talk-invited: var(--palette-blue-800); // 8.7:1, badge fill + accent line
+  --color-on-talk-invited: var(--palette-white); // 8.7:1 on --color-talk-invited
   --color-success: var(--palette-green-600);
   --color-success-text: var(--palette-green-700); // 5.0:1
   --color-warning: var(--palette-amber-600);
@@ -167,12 +173,16 @@ $latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0
   --color-map-text: var(--palette-gray-900);
   --color-map-muted: var(--palette-gray-600);
   --color-map-border: var(--palette-gray-200);
-  --color-map-invited: var(--palette-violet-500);
+  --color-map-stroke: var(--palette-white); // pin outline (teaching.md) and legend dots
+  --color-map-invited: var(--palette-blue-800);
   --color-map-contributed: var(--palette-blue-500);
   --color-map-poster: var(--palette-gray-500);
-  --color-map-invited-text: var(--palette-violet-700);
-  --color-map-contributed-text: var(--palette-blue-700);
-  --color-map-poster-text: var(--palette-gray-700);
+  // Popup type badges mirror the list badges: solid for invited, soft for the rest.
+  --color-map-on-invited: var(--palette-white); // 8.7:1 on --color-map-invited
+  --color-map-contributed-soft: var(--palette-blue-50);
+  --color-map-contributed-text: var(--palette-blue-700); // 6.2:1 on soft
+  --color-map-poster-soft: var(--palette-gray-100);
+  --color-map-poster-text: var(--palette-gray-700); // 9.4:1 on soft
 }
 
 // Touch screens get 44px targets everywhere, including dense list controls.
@@ -209,6 +219,8 @@ html[data-theme='dark'] {
   --color-secondary-soft: rgba(139, 92, 246, 0.18);
   --color-neutral-soft: var(--palette-gray-800);
   --color-neutral-text: var(--palette-gray-300);
+  --color-talk-invited: var(--palette-blue-300); // 10.8:1
+  --color-on-talk-invited: var(--palette-gray-900); // 10.8:1 on --color-talk-invited
   --color-focus-ring: var(--palette-blue-400);
   --color-overlay: rgba(3, 7, 18, 0.8);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);

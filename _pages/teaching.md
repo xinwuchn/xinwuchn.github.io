@@ -44,7 +44,7 @@ nav_order: 3
   const css = getComputedStyle(document.documentElement);
   const token = function (name, fallbackValue) { return css.getPropertyValue(name).trim() || fallbackValue; };
   const colorMap = {
-    invited: token('--color-map-invited', '#8b5cf6'),
+    invited: token('--color-map-invited', '#1e40af'),
     contributed: token('--color-map-contributed', '#3b82f6'),
     poster: token('--color-map-poster', '#6b7280')
   };
