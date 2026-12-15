@@ -1,0 +1,142 @@
+<!-- macOS-style Floating Glass Action Dock -->
+<aside class="apple-dock" id="apple-dock" aria-label="Quick actions">
+  {% if site.email %}
+    <div class="dock-item">
+      <button
+        type="button"
+        class="dock-btn dock-btn--accent"
+        data-copy-email="{{ site.email }}"
+        aria-label="Copy email address"
+      >
+        <i class="ti ti-mail" aria-hidden="true"></i>
+      </button>
+      <span class="dock-tip" aria-hidden="true">Copy Email</span>
+    </div>
+  {% endif %}
+
+  {% if site.scholar_userid %}
+    <div class="dock-item">
+      <a
+        class="dock-btn"
+        href="https://scholar.google.com/citations?user={{ site.scholar_userid }}"
+        target="_blank"
+        rel="noopener"
+        aria-label="Google Scholar"
+      >
+        <i class="ai ai-google-scholar" aria-hidden="true"></i>
+      </a>
+      <span class="dock-tip" aria-hidden="true">Scholar</span>
+    </div>
+  {% endif %}
+
+  {% if site.github_username %}
+    <div class="dock-item">
+      <a
+        class="dock-btn"
+        href="https://github.com/{{ site.github_username }}"
+        target="_blank"
+        rel="noopener"
+        aria-label="GitHub"
+      >
+        <i class="fa-brands fa-github" aria-hidden="true"></i>
+      </a>
+      <span class="dock-tip" aria-hidden="true">GitHub</span>
+    </div>
+  {% endif %}
+
+  {% if site.wechat_qr %}
+    <div class="dock-item">
+      <button
+        type="button"
+        class="dock-btn"
+        data-wechat-trigger
+        aria-label="Show WeChat QR code"
+        aria-haspopup="dialog"
+        aria-controls="WeChatMod"
+        aria-expanded="false"
+      >
+        <i class="fa-brands fa-weixin" aria-hidden="true"></i>
+      </button>
+      <span class="dock-tip" aria-hidden="true">WeChat</span>
+    </div>
+  {% endif %}
+
+  <span class="dock-sep" aria-hidden="true"></span>
+
+  {% if site.search_enabled %}
+    <div class="dock-item">
+      <button
+        type="button"
+        class="dock-btn"
+        onclick="openSearchModal()"
+        aria-label="Spotlight search"
+      >
+        <i class="ti ti-search" aria-hidden="true"></i>
+      </button>
+      <span class="dock-tip" aria-hidden="true">Search ⌘K</span>
+    </div>
+  {% endif %}
+
+  {% if site.enable_darkmode %}
+    <div class="dock-item">
+      <button
+        type="button"
+        class="dock-btn"
+        data-theme-cycle
+        aria-label="Toggle light or dark theme"
+      >
+        <i class="ti ti-moon-filled dock-theme-icon--dark" aria-hidden="true"></i>
+        <i class="ti ti-sun-filled dock-theme-icon--light" aria-hidden="true"></i>
+      </button>
+      <span class="dock-tip" aria-hidden="true">Theme</span>
+    </div>
+  {% endif %}
+
+  <span class="dock-sep dock-top-sep" aria-hidden="true"></span>
+  <div class="dock-item dock-top-wrap">
+    <button
+      type="button"
+      class="dock-btn"
+      id="dock-back-to-top"
+      aria-label="Scroll back to top"
+    >
+      <svg class="dock-progress-svg" viewBox="0 0 36 36" aria-hidden="true">
+        <circle class="dock-progress-track" cx="18" cy="18" r="16"></circle>
+        <circle class="dock-progress-bar" id="dock-progress-bar" cx="18" cy="18" r="16"></circle>
+      </svg>
+      <i class="ti ti-arrow-up" aria-hidden="true"></i>
+    </button>
+    <span class="dock-tip" aria-hidden="true">Top</span>
+  </div>
+</aside>
+
+<!-- Dynamic Island-style Toast HUD -->
+<div id="apple-toast" class="apple-toast" role="status" aria-live="polite" aria-atomic="true">
+  <i class="ti ti-check" aria-hidden="true"></i>
+  <span id="apple-toast-msg">Copied to clipboard</span>
+</div>
+
+{% if site.wechat_qr %}
+  <!-- Global Frosted WeChat Sheet -->
+  <div id="WeChatMod" class="wechat-modal" role="dialog" aria-modal="true" aria-labelledby="WeChatTitle" hidden>
+    <div class="wechat-card">
+      <div class="wechat-header">
+        <span class="icon-squircle icon-squircle--sm icon-squircle--teal" aria-hidden="true">
+          <i class="fa-brands fa-weixin"></i>
+        </span>
+        <p id="WeChatTitle" class="wechat-title">Connect on WeChat</p>
+      </div>
+      <p class="wechat-sub">Scan the QR code with WeChat</p>
+      <img
+        src="{{ site.wechat_qr | prepend: 'assets/img/' | relative_url }}"
+        alt="WeChat QR code"
+        id="WeChatQR"
+        loading="lazy"
+      >
+      <button type="button" class="btn-apple btn-apple--soft wechat-close">
+        <i class="ti ti-x" aria-hidden="true"></i>
+        <span>Close</span>
+      </button>
+    </div>
+  </div>
+{% endif %}

@@ -22,17 +22,10 @@
 {% endif %}
 
 <!-- Fonts & Icons -->
-<!-- Self-hosted Clean design system fonts; preload the two faces every page renders first. -->
+<!-- Native SF Pro on Apple platforms; self-hosted Roboto fallback for Linux/Windows. -->
 <link
   rel="preload"
   href="{{ '/assets/fonts/clean/roboto-latin-wght-normal.woff2' | relative_url }}"
-  as="font"
-  type="font/woff2"
-  crossorigin
->
-<link
-  rel="preload"
-  href="{{ '/assets/fonts/clean/poppins-latin-600-normal.woff2' | relative_url }}"
   as="font"
   type="font/woff2"
   crossorigin

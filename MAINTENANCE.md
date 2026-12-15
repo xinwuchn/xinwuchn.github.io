@@ -61,8 +61,11 @@ docker compose up -d --build   # 改了 Dockerfile / Gemfile 后强制重建
 
 - 文件：`_pages/about.md`
 - 头像图片：`assets/img/Imagephoto.jpg`（frontmatter 的 `profile.image`）
-- subtitle、职位等写在 frontmatter 里，正文用 HTML/Markdown 自由编辑
-- 姓名上方的小标题（眉标）写在 frontmatter 的 `eyebrow`，不写时显示 “Computational materials science”
+- 首页采用 Apple Bento 模块化布局，全部核心区块均在 frontmatter 中维护（无需改模板）：
+  - `eyebrow` / `subtitle` / `affiliation` / `lab_name` / `lab_url` / `location` / `status_text` / `tagline`：顶部名片区
+  - `research_areas`：研究方向 2×2 图标卡片（`title`、`icon`、`tint`、`summary`）
+  - `journey`：学术经历时间轴（`period`、`role`、`institution`、`icon`、`tint`）
+- 顶部指标栏（Citations / Publications / h-index / Presentations）自动从 `_data/scholar_stats.yml`、`_bibliography/papers.bib` 与 `_data/presentations.yml` 读取，无需手改
 
 ### 2.2 添加 News（主页 News 列表）
 
@@ -429,61 +432,38 @@ Google Scholar 主页
 _最后更新：2026-07-09_
 
 
-## 7. 视觉样式维护（Clean 设计系统，2026-12）
+## 7. 视觉样式维护（Apple 设计系统，2026-12）
 
-设计依据是 `.claude/skills/clean`（SKILL.md + DESIGN.md）：白底、留白充足、易读，只用一个蓝色强调色；Poppins 标题 + Roboto 正文 + Inconsolata 等宽；8pt 间距；WCAG 2.2 AA。
+整站采用 Apple HIG 风格重构：系统原生 San Francisco 光学字体栈、半透明毛玻璃材质（`backdrop-filter`）、分层景深 Bento 卡片、SF 风格渐变圆角方图标（Tabler Icons）、物理弹簧微动效（`cubic-bezier(0.34, 1.56, 0.64, 1)`）与底部 macOS 风格悬浮 Dock。
 
 ### 文件分工
 
-- `_sass/_tokens.scss`：唯一的设计令牌来源（颜色、字体、字号、间距、圆角、动效、深色主题），同时把 al-folio 原有的 `--global-*` 变量桥接到这些令牌。
-- `_sass/_academic.scss`：全站组件（导航、按钮、首页、News、论文、CV、博客、正文、弹窗、页脚、响应式、动效、打印）。
-- `_sass/_presentations.scss`：报告页（地图、图例、报告列表、地图弹窗）。
-- `assets/fonts/clean/`：自托管字体（woff2，只含 latin / latin-ext 子集）和 OFL 许可证；`_includes/head.liquid` 预加载 Roboto 与 Poppins 600。中文使用系统字体回退（PingFang SC、Hiragino Sans 等）。
-- 组件里只用语义令牌（如 `var(--color-text-muted)`、`var(--space-24)`），不写裸色值或像素值；需要新值时先加到 `_tokens.scss`。
-- al-folio 原有样式文件（如 `_sass/_tabs.scss`）保持不动，覆盖写在 `_academic.scss`，它在 `assets/css/main.scss` 中最后引入。
-- 正文宽度仍由 `_config.yml` 的 `max_width` 控制；博客正文阅读栏为 `--measure`（720px）。
-
-### 令牌速查
-
-| 类别 | 取值 |
-| --- | --- |
-| 字号 | 12 / 14 / 16 / 20 / 24 / 32 px（`--text-12` … `--text-32`）；正文 16px，长文行高 28px |
-| 字体 | 标题 Poppins 600；正文 Roboto；日期、标签、计数用 Inconsolata |
-| 间距 | 8pt 网格：`--space-8/16/24/32/40/48/64/96`；4 和 12 只用于紧凑控件 |
-| 圆角 | `--radius-sm` 4px（徽章、代码），`--radius-md` 8px（按钮、卡片、图片） |
-| 颜色 | 主色 #3B82F6、辅色 #8B5CF6、成功 #16A34A、警告 #D97706、危险 #DC2626、背景 #FFFFFF、正文 #111827 |
-
-### 颜色与可访问性的取舍
-
-- #3B82F6 在白底上的对比度只有 3.68:1，达不到正文 AA 要求（4.5:1）。所以它只用于非文字元素（焦点环、导航当前项下划线、地图标记、选中边框）；链接和蓝色文字用 `--color-primary-text`（#2563EB，5.17:1）。
-- 辅色、成功色、警告色同理：文字使用更深一级（violet-700 / green-700 / amber-700）。
-- 深色主题由同一调色板推导（背景 #111827、正文 #F9FAFB、链接 #60A5FA），在 `html[data-theme='dark']` 下覆盖语义令牌，组件不用单独写深色样式。
-- 正文、News、博客中的链接保留下划线，不只靠颜色区分。
+- `_sass/_tokens.scss`：唯一的设计令牌来源（Apple 浅色 `#F5F5F7` / 深色 OLED `#000000` 画布、卡片层、毛玻璃透明度、语义图标色盘、字体、圆角、弹簧缓动），同时桥接 al-folio 原有 `--global-*` 变量。
+- `_sass/_academic.scss`：全站组件（毛玻璃导航栏、底部悬浮 Dock、灵动岛风格 Toast、Apple 胶囊按钮、Bento 首页、News 分组卡片、分段控制器、论文卡片、CV 卡片、博客、正文、毛玻璃弹窗、响应式、动效、打印）。
+- `_sass/_presentations.scss`：报告页（4 项统计卡片、类型分段筛选、地图外框、报告卡片与弹窗）。
+- `_includes/floating_dock.liquid`：全局底部悬浮操作 Dock（一键复制邮箱、Scholar、GitHub、全局微信弹窗入口、Spotlight 搜索、浅/深色切换、带环形滚动进度的回到顶部按钮）+ 动态 Toast 提示 + 全局微信毛玻璃弹窗。
+- `assets/js/apple-ui.js`：交互与微动效脚本（导航栏滚动景深、Dock 进度环与显隐、一键复制邮箱/BibTeX 与 Toast、iOS 分段控制器弹簧滑块、桌面端卡片光标微光、滚动入场动画）。
+- `assets/fonts/clean/`：保留 Roboto / Inconsolata 自托管字体，供非 Apple 平台（Linux / Windows）无缝回退；macOS / iOS 直接渲染原生 SF Pro 与 SF Mono。
 
 ### 组件约定
 
-- 首页（`_layouts/about.liquid`）：眉标 → 姓名 → 职位 / 机构 → 操作按钮 → 简介 → 研究方向 → News。Email 是唯一的主按钮（实心蓝），Google Scholar 和 CV 为描边按钮；ORCID / ResearchGate / GitHub / 微信为 44×44 图标按钮（`social.liquid` 用 `skip_primary=true` 避免重复显示 Email 和 Scholar）。职位与机构仍在 `_pages/about.md` 的 `subtitle` 和 `affiliation` 中维护。
-- `_pages/about.md` 研究方向列表后的 `{: .interest-grid}` 把列表排成两列卡片（手机上为一列）；删掉这一行即恢复普通列表。
-- News（`_includes/news.liquid`）是 `<ol class="news-list">`，左列为等宽字体日期；没有新闻时显示空状态文案。
-- 论文页：统计数字是 `<dl class="pub-stats">`，引用次数整块链接到 Google Scholar。筛选按钮同步 `aria-pressed`，计数为 0 时自动禁用。Abstract / BibTeX / Award 是 `<button>` 并同步 `aria-expanded`（逻辑在 `assets/js/common.js`）。论文、报告、CV 的原始数据不需要为样式调整而改写。
-- 报告页：三种报告类型都用主色蓝，靠深浅区分，灰度下和色弱读者也能分清。Invited 是深蓝实心标签加左侧细线（`--color-talk-invited`，深色模式改为浅蓝），Contributed 是浅蓝标签，Poster 是灰色标签；地图图钉、图例和弹窗沿用同一套颜色。地图颜色读取 `--color-map-*` 令牌。地图底图始终是浅色，所以地图弹窗也固定为浅色。地图脚本加载失败时显示提示，下方列表照常可用。
-- 博客：顶部标签和分类入口由 `_config.yml` 的 `display_tags` / `display_categories` 控制，只添加已有文章用到的标签和分类，避免链接到未生成的归档页。文章内的 tabs 使用与导航一致的下划线样式。
-- 导航：宽度小于 768px 时折叠成菜单按钮；当前页带 `aria-current="page"`。页脚跟随内容，不固定在屏幕底部。
-- 焦点与触控：全站统一 2px 蓝色焦点环（`:focus-visible`）；触屏设备（`pointer: coarse`）上所有可点击元素至少 44px 高。
-- 动效：只有 150ms 的颜色过渡；系统开启“减少动态效果”时全部关闭。
+- **首页（`_layouts/about.liquid` + `_pages/about.md`）**：Hero Bento（身份主卡 + 头像挂件卡）→ 4 项动态学术指标卡 → Research Focus 2×2 图标卡 → Journey 时间轴与 Recent News 并排分组卡。
+- **顶部导航（`_includes/header.liquid`）**：毛玻璃吸顶栏、带原子徽章的品牌标识、图标胶囊导航项、`Search ⌘K` Spotlight 触发胶囊与外观切换按钮。
+- **底部悬浮 Dock（`_includes/floating_dock.liquid`）**：悬停时带 macOS Dock 弹簧放大、邻近图标微抬（`:has()`）与悬浮提示胶囊；向下滚动超过 200px 后平滑滑出带实时滚动进度环的回到顶部按钮。
+- **论文页（`_pages/publications.md` + `_layouts/bib.liquid`）**：4 项指标卡片、带弹簧滑块的作者角色分段筛选器、悬浮抬升的圆角论文卡片、带图标的操作胶囊及 BibTeX 一键复制按钮。
+- **报告页（`_pages/teaching.md`）**：顶部 4 项统计卡片 + 类型分段筛选器；保留同色系蓝色深浅区分（Invited 深蓝实心标签与左侧高亮条，深色模式切为高对比度浅蓝；Contributed 浅蓝标签；Poster 灰色标签）；地图与弹窗配色同步。
+- **可访问性与减动效**：所有正文与链接满足 WCAG 2.2 AA 对比度（链接蓝 `#0066CC` 5.57:1，主按钮 `#0071E3` 白字 4.78:1）；开启系统 `prefers-reduced-motion: reduce` 时自动关闭全部弹簧动画、入场位移、光标微光与脉冲动画。
 
 ### 已知陷阱
 
-- **不要在 `calc()` 里写 `var(--…)`。** 构建时 jekyll-minifier（cssminify2）会把 calc 中的 `--nav-h` 改成 `- - nav - h`，整条声明失效。本地 Docker 预览同样经过压缩，可以复现。需要组合令牌时，在 `_tokens.scss` 顶部的 Sass 变量中计算（例如 `--nav-offset`、`--sticky-top`）。
-- 线上部署会用 PurgeCSS 删除 HTML / JS 中没有出现的类名。只由第三方脚本（如 Leaflet）动态添加的类，不要依赖它写样式；需要的类名必须在 HTML 或内联 JS 中原样出现（如报告页的 `typeClass`）。
-- al-folio 的 `_base.scss` 给所有 `span` 设了正文颜色。第三方组件里的 `span` 在深色模式下可能变成白底白字（Leaflet 的缩放按钮和弹窗关闭按钮就出过这个问题）。修复时用组件容器的 id 限定范围，写 `color: inherit`（见 `_presentations.scss` 中的 `#presentations-map a span`），不要用第三方类名，否则会被 PurgeCSS 删掉。
-- 样式缓存标识由 `_plugins/cache-bust.rb` 根据 `_sass/`、`assets/css/main.scss` 与 `_config.yml` 生成，修改样式后浏览器会自动请求新版 CSS。
-- **只改 `_sass/` 的推送不会触发部署。** `deploy.yml` 的触发路径不包含 `.scss` 文件。可以和其他文件一起提交，或者推送后在 GitHub 的 Actions 页面手动运行 “Deploy site”。
+- **不要在 `calc()` 里写 `var(--…)`。** `jekyll-minifier`（`cssminify2`）会破坏其中的自定义属性名；组合长度统一放在 `_tokens.scss` 顶部的 Sass 变量里计算。
+- **PurgeCSS 动态类名：** 线上部署会清理 HTML/JS 中未出现的类。所有由 JS 切换的状态类（如 `is-scrolled`、`dock-top-visible`、`toast-visible`、`has-copied`、`is-ready`、`is-visible`、`js-reveal-ready`）必须原样出现在 `assets/js/apple-ui.js` 中。
+- **第三方组件的 `span` 颜色覆盖：** al-folio 的 `_base.scss` 会给 `span` 设正文色。所有彩色胶囊内的 `span` 需继承 `color: inherit`，Leaflet 地图控件保留 `#presentations-map a span { color: inherit }`。
+- **只改 `_sass/` 的推送不会触发部署：** `deploy.yml` 监听路径不含 `.scss`，需与其他文件一并提交或在 Actions 页面手动运行 “Deploy site”。
 
 ### 修改后的检查清单
 
-1. `docker compose up -d`，打开 <http://localhost:8080>，等待 Jekyll 重建（约 10 秒）。
-2. 检查桌面（≥1280px）、平板（约 768px）、手机（360–390px）三种宽度，以及深色模式。
-3. 只用键盘 Tab 走一遍：每个可交互元素都有可见焦点环；微信二维码弹窗可用 Esc 关闭，关闭后焦点回到按钮。
-4. 新增颜色前先算对比度：文字至少 4.5:1，图标、边框等非文字元素至少 3:1。
-5. 搜索编译后的 CSS，确认没有 `calc(` 中出现 `var( -  -` 这样的损坏写法。
+1. `docker compose up -d`，打开 <http://localhost:8080>，等待增量构建完成（约 7–10 秒）。
+2. 检查桌面（1280px+）、平板（768px）和手机（360–390px）以及深色模式。
+3. 测试互动：点击复制邮箱（触发顶部 Toast）、切换分段筛选器（滑块平滑跟随）、滚动页面查看 Dock 进度环、点击微信图标打开弹窗并用 Esc 关闭。
+4. 在副本上跑 `npx purgecss` 确认动态样式未被误删，并检查编译后 CSS 无损坏的 `calc(var( -`。

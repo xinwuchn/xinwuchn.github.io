@@ -1,22 +1,19 @@
 // =============================================================================
-// Clean design system: foundations
-// Source: .claude/skills/clean (DESIGN.md). Components in _academic.scss and
-// _presentations.scss must use the semantic tokens below, never raw values.
-//
-// Intent: a calm, white, highly legible academic site where the research leads,
-// with one blue accent, Poppins headings, Roboto text and an 8pt rhythm.
+// Apple Design System: Foundations & Semantic Tokens
+// Translates Apple HIG (SF optical typography, translucent materials, layered
+// depth, spring physics, and tactile restraint) to this academic site.
+// Components in _academic.scss and _presentations.scss consume semantic tokens.
 // =============================================================================
 
-// --- Compile-time layout values ------------------------------------------------
-// The production CSS minifier (jekyll-minifier → cssminify2) corrupts any
-// calc() that contains var(--…) (it spaces out the hyphens in the name). So
-// never write calc(var(--x) …): combine values here with Sass math instead.
-$nav-h: 4rem;
+// --- Compile-time layout values ----------------------------------------------
+// Production CSS minifier (jekyll-minifier -> cssminify2) corrupts calc()
+// containing var(--...). Always combine lengths with Sass math here instead.
+$nav-h: 4.25rem;
 $target-min: 44px;
 $space-24: 1.5rem;
 $space-32: 2rem;
 
-// --- Fonts (self-hosted, SIL OFL 1.1; licenses in assets/fonts/clean) --------
+// --- Fallback self-hosted fonts (for Linux/Windows without native SF Pro) ----
 $clean-font-path: '../fonts/clean';
 $latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
   U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -38,154 +35,196 @@ $latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0
 @include clean-font('Roboto', 'roboto-latin-ext-wght-normal', 100 900, normal, $latin-ext);
 @include clean-font('Roboto', 'roboto-latin-wght-italic', 100 900, italic);
 @include clean-font('Roboto', 'roboto-latin-ext-wght-italic', 100 900, italic, $latin-ext);
-@include clean-font('Poppins', 'poppins-latin-500-normal', 500);
-@include clean-font('Poppins', 'poppins-latin-600-normal', 600);
 @include clean-font('Inconsolata', 'inconsolata-latin-wght-normal', 200 900);
 
 :root {
-  // --- Raw palette: skill tokens plus the shades derived from them -----------
-  // Reference these only through the semantic tokens further down.
+  // --- Raw Apple-inspired palette --------------------------------------------
   --palette-white: #ffffff;
-  --palette-gray-50: #f9fafb;
-  --palette-gray-100: #f3f4f6;
-  --palette-gray-200: #e5e7eb;
-  --palette-gray-300: #d1d5db;
-  --palette-gray-400: #9ca3af;
-  --palette-gray-500: #6b7280;
-  --palette-gray-600: #4b5563;
-  --palette-gray-700: #374151;
-  --palette-gray-800: #1f2937;
-  --palette-gray-900: #111827; // skill "text"
-  --palette-gray-950: #0b1120;
-  --palette-blue-50: #eff6ff;
-  --palette-blue-200: #bfdbfe;
-  --palette-blue-300: #93c5fd;
-  --palette-blue-400: #60a5fa;
-  --palette-blue-500: #3b82f6; // skill "primary"
-  --palette-blue-600: #2563eb;
-  --palette-blue-700: #1d4ed8;
-  --palette-blue-800: #1e40af;
-  --palette-blue-950: #172554;
-  --palette-violet-50: #f5f3ff;
-  --palette-violet-300: #c4b5fd;
-  --palette-violet-400: #a78bfa;
-  --palette-violet-500: #8b5cf6; // skill "secondary"
-  --palette-violet-700: #6d28d9;
-  --palette-violet-950: #2e1065;
-  --palette-green-600: #16a34a; // skill "success"
-  --palette-green-700: #15803d;
-  --palette-amber-600: #d97706; // skill "warning"
-  --palette-amber-700: #b45309;
-  --palette-red-600: #dc2626; // skill "danger"
+  --palette-black: #000000;
+  --palette-gray-50: #f5f5f7;
+  --palette-gray-100: #f2f2f7;
+  --palette-gray-200: #e8e8ed;
+  --palette-gray-300: #d2d2d7;
+  --palette-gray-400: #aeaeb2;
+  --palette-gray-500: #86868b;
+  --palette-gray-600: #6e6e73;
+  --palette-gray-700: #515154;
+  --palette-gray-800: #2c2c2e;
+  --palette-gray-850: #1c1c1e;
+  --palette-gray-900: #161617;
+  --palette-ink: #1d1d1f;
 
-  // --- Semantic color tokens (light) ------------------------------------------
-  // Contrast on --color-surface is noted for every token used as text.
+  --palette-blue-50: #edf5ff;
+  --palette-blue-200: #b6d8ff;
+  --palette-blue-300: #64b5ff;
+  --palette-blue-400: #2997ff;
+  --palette-blue-500: #0071e3; // Apple Blue primary button
+  --palette-blue-600: #0066cc; // Apple Link Blue (5.57:1 on white)
+  --palette-blue-700: #0051a8;
+  --palette-blue-800: #004494; // Deep invited blue (9.4:1 with white)
+
+  --palette-indigo-500: #5856d6;
+  --palette-indigo-600: #4644b8;
+  --palette-green-600: #248a3d;
+  --palette-amber-600: #c96000;
+  --palette-red-600: #d70015;
+
+  // --- Semantic surfaces & vibrancy materials (Light) ------------------------
+  --color-canvas: var(--palette-gray-50);
   --color-surface: var(--palette-white);
-  --color-surface-muted: var(--palette-gray-50);
-  --color-surface-sunken: var(--palette-gray-100);
-  --color-text: var(--palette-gray-900); // 17.7:1
-  --color-text-muted: var(--palette-gray-600); // 7.6:1, secondary copy
-  --color-text-subtle: var(--palette-gray-500); // 4.8:1, metadata only
-  --color-border: var(--palette-gray-200); // dividers
-  --color-border-strong: var(--palette-gray-300); // control outlines
-  // #3B82F6 is 3.7:1 on white: fine for focus rings and indicators (3:1),
-  // too low for text (4.5:1). Text uses the next shade, as the skill's
-  // "accessibility over aesthetics" gate requires.
-  --color-primary: var(--palette-blue-500);
-  --color-primary-text: var(--palette-blue-600); // 5.2:1
-  --color-primary-text-hover: var(--palette-blue-700); // 6.7:1
-  --color-primary-soft: var(--palette-blue-50);
-  --color-primary-border: var(--palette-blue-200);
-  --color-on-primary: var(--palette-white); // 5.2:1 on --color-primary-text
-  --color-secondary: var(--palette-violet-500);
-  --color-secondary-text: var(--palette-violet-700); // 6.5:1 on soft
-  --color-secondary-soft: var(--palette-violet-50);
-  --color-neutral-soft: var(--palette-gray-100);
-  --color-neutral-text: var(--palette-gray-700); // 9.4:1 on soft
-  // Talk types (Presentations page) share the primary blue and differ by depth:
-  // invited is a solid deep-blue badge, contributed a soft blue one. Depth, not
-  // hue, keeps them apart in grayscale and for colour-blind readers.
-  --color-talk-invited: var(--palette-blue-800); // 8.7:1, badge fill + accent line
-  --color-on-talk-invited: var(--palette-white); // 8.7:1 on --color-talk-invited
-  --color-success: var(--palette-green-600);
-  --color-success-text: var(--palette-green-700); // 5.0:1
-  --color-warning: var(--palette-amber-600);
-  --color-warning-text: var(--palette-amber-700); // 5.0:1
-  --color-danger: var(--palette-red-600); // 4.8:1
-  --color-focus-ring: var(--palette-blue-500);
-  --color-overlay: rgba(17, 24, 39, 0.72);
-  --color-figure-bg: var(--palette-white); // figures stay legible in dark mode
-  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06);
-  --shadow-md: 0 12px 32px rgba(17, 24, 39, 0.16);
+  --color-surface-elevated: var(--palette-white);
+  --color-surface-muted: var(--palette-gray-100);
+  --color-surface-sunken: var(--palette-gray-200);
+  --color-glass: rgba(255, 255, 255, 0.76);
+  --color-glass-strong: rgba(255, 255, 255, 0.88);
+  --color-glass-border: rgba(255, 255, 255, 0.75);
+  --color-hero-glow-1: rgba(0, 113, 227, 0.11);
+  --color-hero-glow-2: rgba(88, 86, 214, 0.09);
+  --color-hero-glow-3: rgba(48, 176, 199, 0.08);
 
-  // --- Typography: 12 / 14 / 16 / 20 / 24 / 32 ---------------------------------
-  --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'PingFang SC',
-    'Hiragino Sans', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --font-display: 'Poppins', var(--font-sans);
-  --font-mono: 'Inconsolata', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  // --- Semantic typography & borders (Light, AA verified) --------------------
+  --color-text: var(--palette-ink); // 16.8:1 on white, 15.4:1 on canvas
+  --color-text-muted: var(--palette-gray-700); // 7.9:1 on white
+  --color-text-subtle: var(--palette-gray-600); // 5.0:1 on white, 4.6:1 on canvas
+  --color-border: rgba(0, 0, 0, 0.07);
+  --color-border-strong: rgba(0, 0, 0, 0.14);
+
+  // --- Semantic accents (Light) ----------------------------------------------
+  --color-primary: var(--palette-blue-500);
+  --color-primary-hover: #0077ed;
+  --color-primary-text: var(--palette-blue-600); // 5.57:1 on white
+  --color-primary-text-hover: var(--palette-blue-700);
+  --color-primary-soft: rgba(0, 113, 227, 0.1);
+  --color-primary-border: rgba(0, 113, 227, 0.28);
+  --color-on-primary: var(--palette-white); // 4.78:1 on #0071e3
+
+  --color-secondary: var(--palette-indigo-500);
+  --color-secondary-text: var(--palette-indigo-600);
+  --color-secondary-soft: rgba(88, 86, 214, 0.11);
+
+  --color-neutral-soft: rgba(0, 0, 0, 0.055);
+  --color-neutral-text: var(--palette-gray-700);
+
+  // Talk types (Presentations page): stay in the blue family, separated by depth.
+  --color-talk-invited: var(--palette-blue-800); // 9.4:1 with white
+  --color-on-talk-invited: var(--palette-white);
+
+  --color-success: #34c759;
+  --color-success-text: var(--palette-green-600);
+  --color-warning: #ff9500;
+  --color-warning-text: var(--palette-amber-600);
+  --color-danger: var(--palette-red-600);
+  --color-focus-ring: rgba(0, 113, 227, 0.55);
+  --color-overlay: rgba(29, 29, 31, 0.45);
+  --color-figure-bg: var(--palette-white);
+
+  // SF-style tinted squircle icon badges
+  --tint-blue-bg: rgba(0, 122, 255, 0.12);
+  --tint-blue-fg: #0066cc;
+  --tint-indigo-bg: rgba(88, 86, 214, 0.12);
+  --tint-indigo-fg: #4b49be;
+  --tint-orange-bg: rgba(255, 149, 0, 0.14);
+  --tint-orange-fg: #c25b00;
+  --tint-teal-bg: rgba(16, 185, 129, 0.13);
+  --tint-teal-fg: #047857;
+  --tint-pink-bg: rgba(255, 45, 85, 0.12);
+  --tint-pink-fg: #d1003f;
+
+  // --- Depth & shadows -------------------------------------------------------
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.045);
+  --shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.09), 0 3px 10px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 113, 227, 0.18);
+  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-glass: 0 12px 34px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-pill: 0 4px 14px rgba(0, 113, 227, 0.28);
+
+  // --- Typography (SF Pro optical system stack) ------------------------------
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Roboto', 'Helvetica Neue', Arial,
+    'PingFang SC', 'Hiragino Sans', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Roboto',
+    'PingFang SC', 'Hiragino Sans', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Monaco, 'Inconsolata', Consolas, monospace;
+
   --text-12: 0.75rem;
+  --text-13: 0.8125rem;
   --text-14: 0.875rem;
+  --text-15: 0.9375rem;
   --text-16: 1rem;
+  --text-18: 1.125rem;
   --text-20: 1.25rem;
   --text-24: 1.5rem;
+  --text-28: 1.75rem;
   --text-32: 2rem;
-  // Line heights sit on a 4px sub-grid so text blocks keep the 8pt rhythm.
+  --text-44: 2.75rem;
+
   --leading-12: 1rem;
-  --leading-14: 1.25rem;
-  --leading-16: 1.5rem;
-  --leading-prose: 1.75rem; // 16px long-form text
-  --leading-20: 1.75rem;
-  --leading-lead: 2rem; // 20px intro text
-  --leading-24: 2rem;
-  --leading-32: 2.5rem;
+  --leading-14: 1.3rem;
+  --leading-16: 1.55rem;
+  --leading-prose: 1.75rem;
+  --leading-20: 1.65rem;
+  --leading-lead: 1.85rem;
+  --leading-24: 1.95rem;
+  --leading-32: 2.45rem;
+
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --tracking-tight: -0.01em;
-  --tracking-caps: 0.08em;
+  --weight-bold: 700;
 
-  // --- Spacing: 8pt grid (4 and 12 are half-steps for dense UI only) -----------
+  --tracking-hero: -0.032em;
+  --tracking-display: -0.022em;
+  --tracking-tight: -0.012em;
+  --tracking-body: -0.004em;
+  --tracking-caps: 0.06em;
+
+  // --- Spacing: 8pt rhythm ---------------------------------------------------
   --space-4: 0.25rem;
   --space-8: 0.5rem;
   --space-12: 0.75rem;
   --space-16: 1rem;
+  --space-20: 1.25rem;
   --space-24: #{$space-24};
   --space-32: #{$space-32};
   --space-40: 2.5rem;
   --space-48: 3rem;
   --space-64: 4rem;
-  --space-96: 6rem;
 
-  // --- Shape, sizing and motion ------------------------------------------------
-  --radius-sm: 4px; // badges, code
-  --radius-md: 8px; // controls, cards, media
-  --target-min: #{$target-min}; // minimum touch target
-  --control-h: 2.25rem; // dense controls with a fine pointer
+  // --- Shape, sizing, and Apple physical spring motion -----------------------
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+  --target-min: #{$target-min};
+  --control-h: 2.25rem;
   --nav-h: #{$nav-h};
-  --nav-offset: #{$nav-h + $space-24}; // anchor targets clear the fixed navbar
-  --sticky-top: #{$nav-h + $space-32}; // sticky sidebars sit below the navbar
+  --nav-offset: #{$nav-h + $space-24};
+  --sticky-top: #{$nav-h + $space-32};
   --page-gutter: var(--space-24);
-  --measure: 45rem; // 720px reading column
-  --duration-fast: 150ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --measure: 45rem;
 
-  // Map tiles and Leaflet popups are always light, so their text stays dark.
-  --color-map-text: var(--palette-gray-900);
-  --color-map-muted: var(--palette-gray-600);
-  --color-map-border: var(--palette-gray-200);
-  --color-map-stroke: var(--palette-white); // pin outline (teaching.md) and legend dots
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-spring: 480ms;
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  // Map tiles and Leaflet popups stay light in both themes.
+  --color-map-text: #1d1d1f;
+  --color-map-muted: #515154;
+  --color-map-border: #e8e8ed;
+  --color-map-stroke: #ffffff;
   --color-map-invited: var(--palette-blue-800);
   --color-map-contributed: var(--palette-blue-500);
-  --color-map-poster: var(--palette-gray-500);
-  // Popup type badges mirror the list badges: solid for invited, soft for the rest.
-  --color-map-on-invited: var(--palette-white); // 8.7:1 on --color-map-invited
+  --color-map-poster: #6e6e73;
+  --color-map-on-invited: #ffffff;
   --color-map-contributed-soft: var(--palette-blue-50);
-  --color-map-contributed-text: var(--palette-blue-700); // 6.2:1 on soft
+  --color-map-contributed-text: var(--palette-blue-700);
   --color-map-poster-soft: var(--palette-gray-100);
-  --color-map-poster-text: var(--palette-gray-700); // 9.4:1 on soft
+  --color-map-poster-text: #515154;
 }
 
-// Touch screens get 44px targets everywhere, including dense list controls.
 @media (pointer: coarse) {
   :root {
     --control-h: 2.75rem;
@@ -198,72 +237,102 @@ $latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0
   }
 }
 
-// --- Dark theme: same roles, derived from the same palette ----------------------
+// --- Dark theme: OLED Apple black + layered elevated surfaces ----------------
 html[data-theme='dark'] {
+  --color-canvas: var(--palette-black);
   --color-surface: var(--palette-gray-900);
-  --color-surface-muted: #161f2e;
+  --color-surface-elevated: var(--palette-gray-850);
+  --color-surface-muted: #222224;
   --color-surface-sunken: var(--palette-gray-800);
-  --color-text: var(--palette-gray-50); // 17.0:1
-  --color-text-muted: var(--palette-gray-300); // 12.0:1
-  --color-text-subtle: var(--palette-gray-400); // 7.0:1
-  --color-border: #263041;
-  --color-border-strong: var(--palette-gray-700);
-  --color-primary: var(--palette-blue-400);
-  --color-primary-text: var(--palette-blue-400); // 7.0:1
-  --color-primary-text-hover: var(--palette-blue-300); // 9.8:1
-  --color-primary-soft: rgba(59, 130, 246, 0.16);
-  --color-primary-border: rgba(96, 165, 250, 0.4);
-  --color-on-primary: var(--palette-gray-900);
-  --color-secondary: var(--palette-violet-400);
-  --color-secondary-text: var(--palette-violet-300);
-  --color-secondary-soft: rgba(139, 92, 246, 0.18);
-  --color-neutral-soft: var(--palette-gray-800);
-  --color-neutral-text: var(--palette-gray-300);
-  --color-talk-invited: var(--palette-blue-300); // 10.8:1
-  --color-on-talk-invited: var(--palette-gray-900); // 10.8:1 on --color-talk-invited
-  --color-focus-ring: var(--palette-blue-400);
-  --color-overlay: rgba(3, 7, 18, 0.8);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --color-glass: rgba(24, 24, 26, 0.74);
+  --color-glass-strong: rgba(34, 34, 38, 0.88);
+  --color-glass-border: rgba(255, 255, 255, 0.13);
+  --color-hero-glow-1: rgba(10, 132, 255, 0.18);
+  --color-hero-glow-2: rgba(94, 92, 230, 0.16);
+  --color-hero-glow-3: rgba(48, 209, 88, 0.08);
+
+  --color-text: var(--palette-gray-50); // 18.8:1 on black
+  --color-text-muted: #a1a1a6; // 7.8:1 on #161617
+  --color-text-subtle: #86868b; // 5.2:1 on #161617
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.17);
+
+  --color-primary: #0a84ff;
+  --color-primary-hover: #2997ff;
+  --color-primary-text: var(--palette-blue-400); // 6.5:1 on #161617
+  --color-primary-text-hover: var(--palette-blue-300);
+  --color-primary-soft: rgba(10, 132, 255, 0.18);
+  --color-primary-border: rgba(41, 151, 255, 0.4);
+  --color-on-primary: var(--palette-white);
+
+  --color-secondary: #5e5ce6;
+  --color-secondary-text: #a5a4ff;
+  --color-secondary-soft: rgba(94, 92, 230, 0.22);
+  --color-neutral-soft: rgba(255, 255, 255, 0.09);
+  --color-neutral-text: #d1d1d6;
+
+  // High-contrast light blue solid badge for invited talks in dark mode
+  --color-talk-invited: var(--palette-blue-300); // 10.2:1 with #081226
+  --color-on-talk-invited: #081226;
+
+  --color-success: #30d158;
+  --color-success-text: #4cd964;
+  --color-warning: #ff9f0a;
+  --color-warning-text: #ffb340;
+  --color-danger: #ff453a;
+  --color-focus-ring: rgba(41, 151, 255, 0.65);
+  --color-overlay: rgba(0, 0, 0, 0.72);
+
+  --tint-blue-bg: rgba(10, 132, 255, 0.2);
+  --tint-blue-fg: #5ac8fa;
+  --tint-indigo-bg: rgba(94, 92, 230, 0.24);
+  --tint-indigo-fg: #a5a4ff;
+  --tint-orange-bg: rgba(255, 159, 10, 0.2);
+  --tint-orange-fg: #ffb340;
+  --tint-teal-bg: rgba(48, 209, 88, 0.18);
+  --tint-teal-fg: #4cd964;
+  --tint-pink-bg: rgba(255, 55, 95, 0.2);
+  --tint-pink-fg: #ff6482;
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-card-hover: 0 18px 42px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(41, 151, 255, 0.36);
+  --shadow-md: 0 20px 48px rgba(0, 0, 0, 0.72);
+  --shadow-glass: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --shadow-pill: 0 4px 16px rgba(10, 132, 255, 0.36);
 }
 
-// --- Bridge: al-folio template variables follow the system tokens --------------
-// Listed under both selectors so they win over _themes.scss in either theme.
+// --- Bridge: al-folio variables follow Apple semantic tokens -----------------
 :root,
 html[data-theme='dark'] {
-  --global-bg-color: var(--color-surface);
-  --global-code-bg-color: var(--color-surface-sunken);
+  --global-bg-color: var(--color-canvas);
+  --global-code-bg-color: var(--color-surface-muted);
   --global-text-color: var(--color-text);
   --global-text-color-light: var(--color-text-muted);
   --global-theme-color: var(--color-primary-text);
   --global-hover-color: var(--color-primary-text-hover);
   --global-hover-text-color: var(--color-on-primary);
-  --global-footer-bg-color: var(--color-surface);
+  --global-footer-bg-color: var(--color-canvas);
   --global-footer-text-color: var(--color-text-subtle);
   --global-footer-link-color: var(--color-primary-text);
   --global-distill-app-color: var(--color-text-muted);
   --global-divider-color: var(--color-border);
   --global-card-bg-color: var(--color-surface);
   --global-highlight-color: var(--color-danger);
-  --global-back-to-top-bg-color: var(--color-surface);
+  --global-back-to-top-bg-color: var(--color-glass);
   --global-back-to-top-text-color: var(--color-text);
   --global-newsletter-bg-color: var(--color-surface);
   --global-newsletter-text-color: var(--color-text);
   --global-tip-block: var(--color-success);
-  --global-tip-block-bg: var(--color-surface-muted);
+  --global-tip-block-bg: var(--color-surface);
   --global-tip-block-text: var(--color-text);
   --global-tip-block-title: var(--color-success-text);
   --global-warning-block: var(--color-warning);
-  --global-warning-block-bg: var(--color-surface-muted);
+  --global-warning-block-bg: var(--color-surface);
   --global-warning-block-text: var(--color-text);
   --global-warning-block-title: var(--color-warning-text);
   --global-danger-block: var(--color-danger);
-  --global-danger-block-bg: var(--color-surface-muted);
+  --global-danger-block-bg: var(--color-surface);
   --global-danger-block-text: var(--color-text);
   --global-danger-block-title: var(--color-danger);
-}
-
-html[data-theme='dark'] {
-  --global-tip-block-title: var(--color-success);
-  --global-warning-block-title: var(--color-warning);
 }

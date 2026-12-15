@@ -78,9 +78,26 @@ layout: default
             {% endunless %}
           {% endif %}
           {% if data[0] == 'meta' or data[1].size == 0 %} {% continue %} {% endif %}
+          {% assign cv_icon = 'ti-file-text' %}
+          {% assign cv_tint = 'blue' %}
+          {% case data[0] %}
+            {% when 'basics' %}{% assign cv_icon = 'ti-user' %}{% assign cv_tint = 'blue' %}
+            {% when 'work' %}{% assign cv_icon = 'ti-briefcase' %}{% assign cv_tint = 'indigo' %}
+            {% when 'education' %}{% assign cv_icon = 'ti-school' %}{% assign cv_tint = 'teal' %}
+            {% when 'awards' %}{% assign cv_icon = 'ti-trophy' %}{% assign cv_tint = 'orange' %}
+            {% when 'languages' %}{% assign cv_icon = 'ti-language' %}{% assign cv_tint = 'pink' %}
+            {% when 'publications' %}{% assign cv_icon = 'ti-books' %}{% assign cv_tint = 'blue' %}
+            {% when 'skills' %}{% assign cv_icon = 'ti-bolt' %}{% assign cv_tint = 'orange' %}
+            {% when 'projects' %}{% assign cv_icon = 'ti-rocket' %}{% assign cv_tint = 'indigo' %}
+          {% endcase %}
           <a class="anchor" id="{{ data[0] }}"></a>
           <div class="card mt-3 p-3">
-            <h3 class="card-title font-weight-medium">{{ data[0] | capitalize }}</h3>
+            <h3 class="card-title font-weight-medium">
+              <span class="icon-squircle icon-squircle--sm icon-squircle--{{ cv_tint }}" aria-hidden="true">
+                <i class="ti {{ cv_icon }}"></i>
+              </span>
+              <span>{{ data[0] | capitalize }}</span>
+            </h3>
             <div>
               {% case data[0] %}
                 {% when 'basics' %}

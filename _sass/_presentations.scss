@@ -1,37 +1,90 @@
-// Presentations page: map, legend and talk list. Values come from _tokens.scss.
-// Talk types stay in the primary blue family and differ by depth: invited =
-// solid deep-blue badge and accent line, contributed = soft blue badge,
-// poster = neutral. The map popups reuse the same badges.
+// =============================================================================
+// Presentations page: KPI strip, segmented filter, glass map, and talk cards.
+// Preserves the blue-family depth hierarchy requested by the author:
+//   Invited     = solid deep Apple blue badge + accent edge (light blue in dark)
+//   Contributed = soft tinted Apple blue badge
+//   Poster      = neutral surface badge
+// =============================================================================
 
-// One badge shape for the talk list and the map popups.
 @mixin talk-badge {
-  display: inline-block;
-  padding: var(--space-4) var(--space-8);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
   font-size: var(--text-12);
   font-weight: var(--weight-semibold);
-  line-height: var(--leading-12);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 
 .presentations {
+  .talk-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-12);
+    margin-bottom: var(--space-24);
+  }
+
+  .talk-kpi {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-16);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--duration-base) var(--ease-spring),
+      box-shadow var(--duration-base) var(--ease-out);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+
+  .talk-kpi-value {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-24);
+    font-weight: var(--weight-bold);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .talk-kpi-label {
+    margin-top: 0.125rem;
+    color: var(--color-text-subtle);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+  }
+
+  .map-card {
+    padding: var(--space-12);
+    margin-bottom: var(--space-24);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
   .map-shell {
-    margin-bottom: var(--space-16);
+    position: relative;
+    margin-bottom: var(--space-12);
   }
 
   #presentations-map {
     z-index: 0;
     width: 100%;
-    height: 20rem;
+    height: 22rem;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: var(--color-surface-muted);
   }
 
-  // Shown until Leaflet initialises, and kept if the map library fails to load.
   .map-fallback {
     display: flex;
     align-items: center;
@@ -45,15 +98,25 @@
     text-align: center;
   }
 
+  .map-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12) var(--space-20);
+    padding: var(--space-4) var(--space-8);
+  }
+
   .map-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-8) var(--space-24);
-    margin: 0 0 var(--space-16);
+    gap: var(--space-8) var(--space-20);
+    margin: 0;
     padding: 0;
     color: var(--color-text-muted);
-    font-size: var(--text-14);
-    line-height: var(--leading-14);
+    font-size: var(--text-13);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
     list-style: none;
 
     li {
@@ -65,9 +128,9 @@
 
   .dot {
     display: inline-block;
-    width: var(--space-12);
-    height: var(--space-12);
-    border: 2px solid var(--color-map-stroke); // same white outline as the map pins
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--color-map-stroke);
     border-radius: 50%;
     box-shadow: 0 0 0 1px var(--color-border-strong);
   }
@@ -84,39 +147,83 @@
     background: var(--color-map-poster);
   }
 
+  .talk-filter-wrap {
+    margin-bottom: var(--space-8);
+  }
+
   .year-heading {
-    margin: var(--space-48) 0 0;
-    padding: 0 0 var(--space-12);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: var(--space-32) 0 var(--space-16);
+    padding: 0.35rem 0.9rem;
     border: 0;
-    border-bottom: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
     color: var(--color-text);
     font-family: var(--font-display);
-    font-size: var(--text-20);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-20);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
     letter-spacing: var(--tracking-tight);
-    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .talk-year-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
   }
 
   .talk {
-    padding: var(--space-24) 0 var(--space-24) var(--space-16);
-    border-bottom: 1px solid var(--color-border);
-    border-left: 2px solid transparent;
-  }
+    position: relative;
+    padding: var(--space-20) var(--space-24);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-spring),
+      box-shadow var(--duration-base) var(--ease-out);
 
-  .talk:last-child {
-    border-bottom: 0;
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card-hover);
+    }
   }
 
   .talk-invited {
-    border-left-color: var(--color-talk-invited);
-    background: transparent;
+    padding-left: 1.75rem;
+
+    &::before {
+      position: absolute;
+      top: var(--space-12);
+      bottom: var(--space-12);
+      left: 0.45rem;
+      width: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--color-talk-invited);
+      content: '';
+    }
+  }
+
+  .talk-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-bottom: var(--space-8);
   }
 
   .badge-type {
     @include talk-badge;
-    margin: 0 0 var(--space-8);
-    vertical-align: baseline;
+
+    i {
+      font-size: 0.85rem;
+      color: inherit;
+    }
   }
 
   .badge-invited {
@@ -126,7 +233,7 @@
 
   .badge-contributed {
     background: var(--color-primary-soft);
-    color: var(--color-primary-text-hover);
+    color: var(--color-primary-text);
   }
 
   .badge-poster {
@@ -134,12 +241,25 @@
     color: var(--color-neutral-text);
   }
 
+  .talk-date-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
   .talk-title {
     margin: 0 0 var(--space-4);
     color: var(--color-text);
+    font-family: var(--font-display);
     font-size: var(--text-16);
     font-weight: var(--weight-semibold);
-    line-height: var(--leading-16);
+    line-height: 1.4;
+    letter-spacing: var(--tracking-tight);
   }
 
   .talk-authors,
@@ -151,7 +271,7 @@
   }
 
   .talk-authors {
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-8);
 
     u {
       color: var(--color-text);
@@ -161,24 +281,42 @@
   }
 
   .talk-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-16);
+
+    .talk-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+
+      i {
+        color: var(--color-primary-text);
+        font-size: 0.95rem;
+      }
+    }
+
     em {
       color: var(--color-text);
+      font-style: normal;
+      font-weight: var(--weight-medium);
     }
 
     a {
-      color: inherit;
-      text-decoration: underline;
-      text-decoration-color: var(--color-border-strong);
+      color: var(--color-primary-text);
+      text-decoration: none;
 
       &:hover {
-        color: var(--color-primary-text);
-        text-decoration-color: currentColor;
+        text-decoration: underline;
       }
     }
   }
 
   .talk-abstract {
     margin-top: var(--space-8);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border);
   }
 
   .talk-links {
@@ -186,21 +324,23 @@
   }
 }
 
-// Leaflet markers and popups. Popups keep Leaflet's light card in both themes,
-// so their text uses the fixed map tokens.
+// Leaflet markers and popups (fixed light card in both themes)
 .pin-marker {
   border: none;
   background: transparent;
 }
 
 .pin-marker svg {
-  filter: drop-shadow(0 1px 2px rgba(17, 24, 39, 0.35));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+  transition: transform var(--duration-fast) var(--ease-spring);
 }
 
-// al-folio's base styles give every <span> the page text colour. In dark mode
-// that turns the glyphs in Leaflet's white zoom and popup-close buttons white,
-// so let them inherit the button colour. Use the map id, not Leaflet classes:
-// those exist only in the CDN script, and PurgeCSS would drop the rule.
+.pin-marker:hover svg {
+  transform: scale(1.12) translateY(-2px);
+}
+
+// Keep Leaflet's zoom (+/−) and popup-close (×) glyphs readable in dark mode.
+// Uses container ID so PurgeCSS preserves the rule.
 #presentations-map a span {
   color: inherit;
 }
@@ -208,8 +348,8 @@
 .map-popup {
   color: var(--color-map-text);
   font-family: var(--font-sans);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
+  font-size: var(--text-13);
+  line-height: 1.4;
 }
 
 .map-popup-head {
@@ -226,6 +366,7 @@
 
 .map-popup-type {
   @include talk-badge;
+  padding: 0.2rem 0.55rem;
 }
 
 .map-popup-type--invited {
@@ -263,7 +404,26 @@
   font-style: italic;
 }
 
-// Dim the always-light map tiles slightly in dark mode to reduce glare.
 html[data-theme='dark'] #presentations-map img {
-  filter: brightness(0.85) saturate(0.85);
+  filter: brightness(0.84) saturate(0.85);
+}
+
+@media (max-width: 767.98px) {
+  .presentations {
+    .talk-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #presentations-map {
+      height: 17rem;
+    }
+
+    .talk {
+      padding: var(--space-16);
+    }
+
+    .talk-invited {
+      padding-left: 1.45rem;
+    }
+  }
 }

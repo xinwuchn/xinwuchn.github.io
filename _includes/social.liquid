@@ -212,6 +212,7 @@
   <button
     type="button"
     id="WeChatBtn"
+    data-wechat-trigger
     title="WeChat"
     aria-label="Show WeChat QR code"
     aria-haspopup="dialog"
@@ -220,17 +221,4 @@
   >
     <i class="fa-brands fa-weixin" aria-hidden="true"></i>
   </button>
-  <div id="WeChatMod" class="wechat-modal" role="dialog" aria-modal="true" aria-labelledby="WeChatTitle" hidden>
-    <div class="wechat-card">
-      <p id="WeChatTitle" class="wechat-title">Scan to connect on WeChat</p>
-      <img
-        src="{{ site.wechat_qr | prepend: 'assets/img/' | relative_url }}"
-        alt="WeChat QR code"
-        id="WeChatQR"
-        loading="lazy"
-      >
-      <button type="button" class="btn-clean wechat-close">Close</button>
-    </div>
-  </div>
-  {% include scripts/wechatModal.liquid %}
 {% endif %}

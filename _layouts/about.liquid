@@ -7,79 +7,267 @@ layout: default
   {%- assign full_name = site.title -%}
 {%- endif -%}
 {%- assign full_name = full_name | split: ' ' | join: ' ' -%}
+{%- assign gs = site.data.scholar_stats -%}
+{%- assign talk_count = site.data.presentations | size -%}
+{%- assign invited_count = site.data.presentations | where: 'type', 'invited' | size -%}
+{%- capture pub_total -%}{% bibliography_count %}{%- endcapture -%}
+{%- assign pub_total = pub_total | strip -%}
+
 <div class="post about-page">
   <article>
-    <div class="about-grid">
-      <header class="about-header">
-        <p class="eyebrow">{{ page.eyebrow | default: 'Computational materials science' }}</p>
-        <h1 class="about-name">{{ full_name }}</h1>
-        <p class="about-role">
-          <span class="about-position">{{ page.subtitle }}</span>
-          {% if page.affiliation %}
-            <span class="about-affiliation">{{ page.affiliation }}</span>
+    <!-- Hero Bento Row -->
+    <section class="bento-hero" aria-label="Introduction">
+      <header class="bento-card hero-identity">
+        <div>
+          <div class="hero-top-meta">
+            <span class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>{{ page.status_text | default: 'The University of Tokyo · IIS' }}</span>
+            </span>
+            <span class="field-pill">
+              <i class="ti ti-atom-2" aria-hidden="true"></i>
+              <span>{{ page.eyebrow | default: 'Computational Materials Science' }}</span>
+            </span>
+          </div>
+
+          <h1 class="hero-name">{{ full_name }}</h1>
+
+          <div class="hero-role-row">
+            <span class="hero-role-item">
+              <i class="ti ti-briefcase" aria-hidden="true"></i>
+              <span>{{ page.subtitle }}</span>
+            </span>
+            {% if page.affiliation %}
+              <span class="hero-role-item">
+                <i class="ti ti-building-bank" aria-hidden="true"></i>
+                <span>
+                  {%- if page.lab_url -%}
+                    <a href="{{ page.lab_url }}" target="_blank" rel="noopener">{{ page.lab_name | default: page.affiliation }}</a>
+                    {%- if page.lab_name %} · {{ page.affiliation }}{% endif -%}
+                  {%- else -%}
+                    {{ page.affiliation }}
+                  {%- endif -%}
+                </span>
+              </span>
+            {% endif %}
+          </div>
+
+          {% if page.tagline %}
+            <p class="hero-tagline">{{ page.tagline }}</p>
           {% endif %}
-        </p>
-        <div class="about-links">
-          <ul class="about-actions" aria-label="Contact and CV">
+        </div>
+
+        <div class="hero-actions-bar">
+          <ul class="about-actions" aria-label="Primary links">
             {% if site.email %}
               <li>
-                <a class="btn-clean btn-clean--primary" href="mailto:{{ site.email | encode_email }}">
+                <a class="btn-apple btn-apple--primary" href="mailto:{{ site.email | encode_email }}">
                   <i class="ti ti-mail" aria-hidden="true"></i>
-                  Email
+                  <span>Email</span>
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="btn-apple btn-apple--soft"
+                  data-copy-email="{{ site.email }}"
+                  aria-label="Copy email address"
+                >
+                  <i class="ti ti-copy" aria-hidden="true"></i>
+                  <span>Copy</span>
+                </button>
               </li>
             {% endif %}
             {% if site.scholar_userid %}
               <li>
-                <a class="btn-clean" href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">
+                <a class="btn-apple" href="https://scholar.google.com/citations?user={{ site.scholar_userid }}" target="_blank" rel="noopener">
                   <i class="ti ti-school" aria-hidden="true"></i>
-                  Google Scholar
+                  <span>Scholar</span>
                 </a>
               </li>
             {% endif %}
             <li>
-              <a class="btn-clean" href="{{ '/cv/' | relative_url }}">
+              <a class="btn-apple" href="{{ '/cv/' | relative_url }}">
                 <i class="ti ti-file-cv" aria-hidden="true"></i>
-                CV
+                <span>CV</span>
               </a>
             </li>
           </ul>
-          <div class="about-social" aria-label="Other profiles" role="group">
+
+          <div class="about-social" aria-label="Academic and social profiles" role="group">
             {% include social.liquid skip_primary=true %}
           </div>
         </div>
       </header>
+
       {% if page.profile and page.profile.image %}
-        <div class="about-portrait">
+        <div class="bento-card hero-portrait">
           {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
           {% assign portrait_alt = 'Portrait of ' | append: full_name %}
           {% assign portrait_class = 'img-fluid portrait' %}
           {% if page.profile.image_circular -%}
             {%- assign portrait_class = portrait_class | append: ' rounded-circle' -%}
           {%- endif %}
-          {% include figure.liquid loading='eager' path=profile_image_path class=portrait_class sizes='(max-width: 575.98px) 112px, (max-width: 991.98px) 200px, 240px' alt=portrait_alt cache_bust=true %}
-          {% if page.profile.more_info %}
-            <div class="more-info">{{ page.profile.more_info }}</div>
+          {% include figure.liquid loading='eager' path=profile_image_path class=portrait_class sizes='(max-width: 767.98px) 92vw, 340px' alt=portrait_alt cache_bust=true %}
+          {% if page.location %}
+            <div class="portrait-chip">
+              <span><i class="ti ti-map-pin" aria-hidden="true"></i>{{ page.location }}</span>
+              <span>UTokyo · IIS</span>
+            </div>
           {% endif %}
         </div>
       {% endif %}
-      <div class="about-body prose">{{ content }}</div>
-    </div>
-    {% if page.news and site.announcements.enabled %}
-      <section class="home-section" aria-labelledby="news-heading">
-        <div class="section-heading">
-          <h2 id="news-heading">News</h2>
-          <a class="section-link" href="{{ '/news/' | relative_url }}">
-            All news <i class="ti ti-arrow-right" aria-hidden="true"></i>
-          </a>
+    </section>
+
+    <!-- Compact Live Academic Metrics Strip -->
+    <section class="bento-metrics apple-reveal" aria-label="Research impact metrics">
+      <a class="metric-card" href="{{ '/publications/' | relative_url }}">
+        <span class="icon-squircle icon-squircle--sm icon-squircle--blue" aria-hidden="true"><i class="ti ti-books"></i></span>
+        <div class="metric-info">
+          <p class="metric-value">{{ pub_total }}</p>
+          <div class="metric-label">Publications</div>
         </div>
-        {% include news.liquid limit=true %}
+        <i class="ti ti-arrow-up-right metric-arrow" aria-hidden="true"></i>
+      </a>
+
+      <a
+        class="metric-card"
+        href="https://scholar.google.com/citations?user={{ site.scholar_userid }}"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="icon-squircle icon-squircle--sm icon-squircle--orange" aria-hidden="true"><i class="ti ti-quote"></i></span>
+        <div class="metric-info">
+          <p class="metric-value">{{ gs.citations | default: '–' }}</p>
+          <div class="metric-label">Citations</div>
+        </div>
+        <i class="ti ti-arrow-up-right metric-arrow" aria-hidden="true"></i>
+      </a>
+
+      <a
+        class="metric-card"
+        href="https://scholar.google.com/citations?user={{ site.scholar_userid }}"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="icon-squircle icon-squircle--sm icon-squircle--indigo" aria-hidden="true"><i class="ti ti-chart-line"></i></span>
+        <div class="metric-info">
+          <p class="metric-value">{{ gs.h_index | default: '–' }}</p>
+          <div class="metric-label">h-index <span class="metric-inline-sub">· i10 {{ gs.i10_index | default: '–' }}</span></div>
+        </div>
+        <i class="ti ti-arrow-up-right metric-arrow" aria-hidden="true"></i>
+      </a>
+
+      <a class="metric-card" href="{{ '/presentations/' | relative_url }}">
+        <span class="icon-squircle icon-squircle--sm icon-squircle--teal" aria-hidden="true"><i class="ti ti-presentation"></i></span>
+        <div class="metric-info">
+          <p class="metric-value">{{ talk_count }}</p>
+          <div class="metric-label">Talks <span class="metric-inline-sub">· {{ invited_count }} invited</span></div>
+        </div>
+        <i class="ti ti-arrow-up-right metric-arrow" aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <!-- Research Focus: Visual Icon Bento Grid -->
+    {% if page.research_areas %}
+      <section class="home-section apple-reveal" aria-labelledby="research-heading">
+        <div class="section-heading">
+          <div class="section-heading-left">
+            <span class="icon-squircle icon-squircle--sm icon-squircle--indigo" aria-hidden="true">
+              <i class="ti ti-sparkles"></i>
+            </span>
+            <div>
+              <h2 id="research-heading">Research Focus</h2>
+              <p>Four pillars connecting atomic-scale physics with AI-driven materials design.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="research-bento">
+          {% for area in page.research_areas %}
+            <div class="bento-card focus-card">
+              <span class="icon-squircle icon-squircle--{{ area.tint | default: 'blue' }}" aria-hidden="true">
+                <i class="ti {{ area.icon }}"></i>
+              </span>
+              <div class="focus-content">
+                <h3 class="focus-title">{{ area.title }}</h3>
+                <p class="focus-desc">{{ area.summary }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
       </section>
     {% endif %}
+
+    <!-- Optional Markdown body if the author adds extra prose in about.md -->
+    {% assign trimmed_content = content | strip %}
+    {% if trimmed_content != '' %}
+      <section class="about-extra-prose prose apple-reveal">
+        {{ content }}
+      </section>
+    {% endif %}
+
+    <!-- Split Bento: Academic Journey + Recent News -->
+    <section class="home-split-grid apple-reveal" aria-label="Background and News">
+      {% if page.journey %}
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-head-title">
+              <span class="icon-squircle icon-squircle--sm icon-squircle--teal" aria-hidden="true">
+                <i class="ti ti-timeline"></i>
+              </span>
+              <h2 id="journey-heading">Journey</h2>
+            </div>
+            <a class="section-link" href="{{ '/cv/' | relative_url }}">
+              Full CV <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <ol class="journey-list">
+            {% for step in page.journey %}
+              <li class="journey-item">
+                <span class="journey-node icon-squircle--{{ step.tint | default: 'blue' }}" aria-hidden="true">
+                  <i class="ti {{ step.icon }}"></i>
+                </span>
+                <div>
+                  <span class="journey-period">{{ step.period }}</span>
+                  <div class="journey-role">{{ step.role }}</div>
+                  <div class="journey-inst">{{ step.institution }}</div>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% endif %}
+
+      {% if page.news and site.announcements.enabled %}
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="panel-head-title">
+              <span class="icon-squircle icon-squircle--sm icon-squircle--orange" aria-hidden="true">
+                <i class="ti ti-speakerphone"></i>
+              </span>
+              <h2 id="news-heading">Recent News</h2>
+            </div>
+            <a class="section-link" href="{{ '/news/' | relative_url }}">
+              All news <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          {% include news.liquid limit=true %}
+        </div>
+      {% endif %}
+    </section>
+
     {% if site.latest_posts.enabled %}
-      <section class="home-section" aria-labelledby="notes-heading">
+      <section class="home-section apple-reveal" aria-labelledby="notes-heading">
         <div class="section-heading">
-          <h2 id="notes-heading">Latest notes</h2>
+          <div class="section-heading-left">
+            <span class="icon-squircle icon-squircle--sm icon-squircle--blue" aria-hidden="true">
+              <i class="ti ti-notebook"></i>
+            </span>
+            <div>
+              <h2 id="notes-heading">Latest Notes</h2>
+            </div>
+          </div>
           <a class="section-link" href="{{ '/blog/' | relative_url }}">
             All notes <i class="ti ti-arrow-right" aria-hidden="true"></i>
           </a>
@@ -87,10 +275,18 @@ layout: default
         {% include latest_posts.liquid %}
       </section>
     {% endif %}
+
     {% if page.selected_papers %}
-      <section class="home-section" aria-labelledby="papers-heading">
+      <section class="home-section apple-reveal" aria-labelledby="papers-heading">
         <div class="section-heading">
-          <h2 id="papers-heading">Selected publications</h2>
+          <div class="section-heading-left">
+            <span class="icon-squircle icon-squircle--sm icon-squircle--blue" aria-hidden="true">
+              <i class="ti ti-books"></i>
+            </span>
+            <div>
+              <h2 id="papers-heading">Selected Publications</h2>
+            </div>
+          </div>
           <a class="section-link" href="{{ '/publications/' | relative_url }}">
             All publications <i class="ti ti-arrow-right" aria-hidden="true"></i>
           </a>
@@ -98,12 +294,7 @@ layout: default
         {% include selected_papers.liquid %}
       </section>
     {% endif %}
-    {% if page.social %}
-      <div class="social">
-        <div class="contact-icons">{% include social.liquid %}</div>
-        <div class="contact-note">{{ site.contact_note }}</div>
-      </div>
-    {% endif %}
+
     {% if site.newsletter.enabled and site.footer_fixed %}{% include scripts/newsletter.liquid center=true %}{% endif %}
   </article>
 </div>

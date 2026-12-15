@@ -1,26 +1,39 @@
 {% if site.wechat_qr %}
-  <!-- WeChat dialog: opens from #WeChatBtn; closes on Close, backdrop click or Escape. -->
+  <!-- Global WeChat frosted sheet: opens from any [data-wechat-trigger]; closes on Close, backdrop click or Escape. -->
   <script>
     (function () {
       const modal = document.getElementById('WeChatMod');
-      const trigger = document.getElementById('WeChatBtn');
-      if (!modal || !trigger || trigger.dataset.modalReady) return;
-      trigger.dataset.modalReady = 'true';
+      if (!modal || modal.dataset.modalReady) return;
+      modal.dataset.modalReady = 'true';
       const closeButton = modal.querySelector('.wechat-close');
+      const triggers = Array.prototype.slice.call(document.querySelectorAll('[data-wechat-trigger]'));
+      let lastTrigger = null;
 
-      function openModal() {
+      function openModal(trigger) {
+        lastTrigger = trigger || null;
         modal.hidden = false;
-        trigger.setAttribute('aria-expanded', 'true');
+        triggers.forEach(function (t) {
+          t.setAttribute('aria-expanded', 'true');
+        });
         if (closeButton) closeButton.focus();
       }
 
       function closeModal() {
         modal.hidden = true;
-        trigger.setAttribute('aria-expanded', 'false');
-        trigger.focus();
+        triggers.forEach(function (t) {
+          t.setAttribute('aria-expanded', 'false');
+        });
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus();
+        }
       }
 
-      trigger.addEventListener('click', openModal);
+      triggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openModal(btn);
+        });
+      });
+
       if (closeButton) closeButton.addEventListener('click', closeModal);
       modal.addEventListener('click', function (event) {
         if (event.target === modal) closeModal();
@@ -30,7 +43,6 @@
         if (event.key === 'Escape') {
           closeModal();
         } else if (event.key === 'Tab' && closeButton) {
-          // The dialog has one control, so keep focus on it.
           event.preventDefault();
           closeButton.focus();
         }
