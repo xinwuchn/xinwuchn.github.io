@@ -94,6 +94,7 @@ docker compose up -d --build   # 改了 Dockerfile / Gemfile 后强制重建
   - `html`：论文网页
   - `bibtex_show={true}`：显示 BibTeX 按钮
   - `selected={true}`：标记为 selected paper
+- **作者标记**写在姓的后面：`Wu*, Xin` 是通讯作者，`Wu†, Xin` 是共同一作。论文页的角色筛选据此计数，第一作者兼通讯作者会同时计入两类
 
 ### 2.4 添加会议报告（Presentations 页）
 

@@ -5,7 +5,8 @@
   filter by it. Markers in the bibtex author names encode the role:
     *  -> corresponding author
     †  -> equal (co-first) contribution
-  Position in the author list determines (sole) first authorship.
+  Position in the author list determines (sole) first authorship. A first author
+  who is also corresponding author counts under both.
 {%- endcomment -%}
 {% assign role_first = false %}
 {% assign role_cofirst = false %}
@@ -17,13 +18,11 @@
     {% assign self_found = true %}
     {%- if forloop.first -%}
       {% assign role_first = true %}
-    {%- else -%}
-      {%- if author.last contains '*' or author.last contains '∗' -%}
-        {% assign role_corresponding = true %}
-      {%- endif -%}
-      {%- if author.last contains '†' or author.last contains '‡' -%}
-        {% assign role_cofirst = true %}
-      {%- endif -%}
+    {%- elsif author.last contains '†' or author.last contains '‡' -%}
+      {% assign role_cofirst = true %}
+    {%- endif -%}
+    {%- if author.last contains '*' or author.last contains '∗' -%}
+      {% assign role_corresponding = true %}
     {%- endif -%}
     {% break %}
   {%- endif -%}
