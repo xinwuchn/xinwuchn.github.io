@@ -430,7 +430,7 @@ Google Scholar 主页
 
 ---
 
-_最后更新：2026-07-09_
+_最后更新：2026-12-17_
 
 
 ## 7. 视觉样式维护（Apple 设计系统，2026-12）
@@ -473,7 +473,7 @@ _最后更新：2026-07-09_
 - **不要给导航栏或 Dock 加 `view-transition-name`。** Chromium 会因此关掉它们的毛玻璃模糊。
 - **PurgeCSS 动态类名：** 线上部署会清理 HTML/JS 中未出现的类。所有由 JS 切换的类必须以完整字符串出现在 `assets/js/*.js` 或页面脚本里，不要拼接类名。目前有 `is-scrolled`、`is-tucked`、`dock-top-visible`、`has-pills`、`is-ready`、`is-dragging`、`is-near`、`is-closing`、`is-drawing`、`theme-reveal`、`toast-visible`、`has-copied`、`number-roll`、`number-roll-digit`、`js-reveal-ready`、`is-visible`，以及报告页的 `pin-marker`、`pin-body`、`is-called`、`is-out`。
 - **第三方组件的 `span` 颜色覆盖：** al-folio 的 `_base.scss` 会给 `span` 设正文色。所有彩色胶囊内的 `span` 需继承 `color: inherit`，Leaflet 地图控件保留 `#presentations-map a span { color: inherit }`。
-- **只改 `_sass/` 的推送不会触发部署：** `deploy.yml` 监听路径不含 `.scss`，需与其他文件一并提交或在 Actions 页面手动运行 “Deploy site”。
+- **只改 `_sass/` 或删除未监听文件的推送不会触发部署：** `deploy.yml` 的 `paths` 只监听 `.md`/`.liquid`/`.yml`/`.bib`/`.html`/`.js`/`assets/**` 等路径，不含 `.scss` 或根目录其他文件。可以和其他受监听文件一起提交，或者推送后在 GitHub 的 Actions 页面手动运行 “Deploy site”。
 
 ### 修改后的检查清单
 
