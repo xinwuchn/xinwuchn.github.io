@@ -3,7 +3,9 @@
 // Values come from _tokens.scss. Sections: mixins, base, accessibility, layout,
 // glass navigation, floating dock & toast, shared Apple controls, homepage Bento
 // grid, news, page headers, segmented controls, publications, CV, blog, prose,
-// overlays, footer, responsive, motion & scroll reveals, print.
+// overlays, footer, scroll reveals, responsive, page & theme transitions,
+// reduced motion, print. Anything that follows the pointer or a finger is driven
+// by springs in apple-ui.js: do not add CSS transitions for those properties.
 // =============================================================================
 
 // --- Shared patterns ---------------------------------------------------------
@@ -367,12 +369,55 @@ button {
   }
 
   .navbar-nav {
+    position: relative;
     align-items: center;
     gap: 0.25rem;
   }
 
+  // Two pills behind the links, placed by apple-ui.js on wide screens: one marks
+  // the current page and slides to the next one, the other follows the pointer.
+  .nav-pill,
+  .nav-hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    border-radius: var(--radius-pill);
+    list-style: none;
+    opacity: 0;
+    pointer-events: none;
+
+    &.is-ready {
+      opacity: 1;
+    }
+  }
+
+  .nav-pill {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .nav-hover {
+    background: var(--color-neutral-soft);
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  &.has-pills {
+    .nav-pill,
+    .nav-hover {
+      display: block;
+    }
+
+    .nav-item > .nav-link,
+    .nav-item.active > .nav-link {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+
   .nav-link {
     position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 0.38rem;
@@ -581,7 +626,6 @@ html[data-theme='dark'] #navbar.is-scrolled {
 // --- macOS-Style Floating Glass Action Dock & Dynamic Toast ------------------
 
 .apple-dock {
-  @include glass-surface;
   position: fixed;
   bottom: 1.25rem;
   left: 50%;
@@ -589,17 +633,29 @@ html[data-theme='dark'] #navbar.is-scrolled {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.4rem 0.55rem;
-  border: 1px solid var(--color-glass-border);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-glass);
+  padding: 0.45rem 0.6rem;
   transform: translateX(-50%);
-  transition:
-    transform var(--duration-spring) var(--ease-spring),
-    box-shadow var(--duration-base) var(--ease-standard);
+  transition: transform var(--duration-spring) var(--ease-glide);
 
-  &:hover {
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.16), 0 4px 10px rgba(0, 0, 0, 0.06), inset 0 1px 0 var(--color-glass-border);
+  // The glass is its own layer so that it can widen around magnified icons.
+  // apple-ui.js sets both offsets as negative lengths.
+  &::before {
+    @include glass-surface;
+    position: absolute;
+    top: 0;
+    right: var(--dock-right, 0px);
+    bottom: 0;
+    left: var(--dock-left, 0px);
+    z-index: -1;
+    border: 1px solid var(--color-glass-border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-glass);
+    content: '';
+  }
+
+  // Small screens: out of the way while reading down (see tuckDock).
+  &.is-tucked {
+    transform: translateX(-50%) translateY(180%);
   }
 }
 
@@ -610,6 +666,7 @@ html[data-theme='dark'] #navbar.is-scrolled {
   justify-content: center;
 }
 
+// Icons stand on the dock floor: magnification grows them upwards.
 .dock-btn {
   position: relative;
   display: inline-flex;
@@ -625,8 +682,9 @@ html[data-theme='dark'] #navbar.is-scrolled {
   font-size: 1.15rem;
   text-decoration: none;
   cursor: pointer;
+  transform-origin: 50% 100%;
   transition:
-    transform var(--duration-spring) var(--ease-spring),
+    transform var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
@@ -641,11 +699,10 @@ html[data-theme='dark'] #navbar.is-scrolled {
     color: var(--color-primary-text);
     box-shadow: var(--shadow-sm);
     text-decoration: none;
-    transform: translateY(-6px) scale(1.16);
   }
 
   &:active {
-    transform: translateY(-1px) scale(0.92);
+    transform: scale(0.9);
   }
 }
 
@@ -659,12 +716,6 @@ html[data-theme='dark'] #navbar.is-scrolled {
     color: var(--color-on-primary);
     box-shadow: 0 8px 20px rgba(0, 113, 227, 0.4);
   }
-}
-
-// macOS Dock neighbor wave lift (progressive enhancement with :has)
-.dock-item:has(+ .dock-item:hover) .dock-btn,
-.dock-item:hover + .dock-item .dock-btn {
-  transform: translateY(-2.5px) scale(1.06);
 }
 
 .dock-tip {
@@ -685,7 +736,7 @@ html[data-theme='dark'] #navbar.is-scrolled {
   transform: translateX(-50%) translateY(6px) scale(0.9);
   transition:
     opacity var(--duration-fast) var(--ease-standard),
-    transform var(--duration-spring) var(--ease-spring);
+    transform var(--duration-base) var(--ease-out);
 }
 
 html[data-theme='dark'] .dock-tip {
@@ -694,7 +745,7 @@ html[data-theme='dark'] .dock-tip {
 }
 
 .dock-item:hover .dock-tip,
-.dock-item:focus-within .dock-tip {
+.dock-btn:focus-visible + .dock-tip {
   opacity: 1;
   transform: translateX(-50%) translateY(0) scale(1);
 }
@@ -785,7 +836,8 @@ html:not([data-theme='dark']) .dock-theme-icon--dark {
   display: none !important;
 }
 
-// Dynamic Island-style Toast HUD
+// Dynamic Island-style toast: a round pill that opens to fit its message. The
+// width is a spring in apple-ui.js; only the fade and drop are CSS.
 .apple-toast {
   position: fixed;
   top: 5.15rem;
@@ -793,26 +845,27 @@ html:not([data-theme='dark']) .dock-theme-icon--dark {
   z-index: 1200;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.55rem 1.05rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 0.5rem;
+  max-width: 92vw;
+  height: 2.4rem;
+  padding: 0 1.1rem 0 0.68rem;
+  overflow: hidden;
   border-radius: var(--radius-pill);
-  background: rgba(29, 29, 31, 0.92);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-  backdrop-filter: saturate(180%) blur(18px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  background: rgba(29, 29, 31, 0.94);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   color: #f5f5f7;
   font-size: var(--text-13);
   font-weight: var(--weight-medium);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translateX(-50%) translateY(-16px) scale(0.88);
+  transform: translateX(-50%) translateY(-18px) scale(0.7);
   transition:
     opacity var(--duration-fast) var(--ease-standard),
-    transform var(--duration-spring) var(--ease-spring);
+    transform var(--duration-base) var(--ease-out);
 
   i {
+    flex: none;
     color: #30d158;
     font-size: 1.05rem;
   }
@@ -1018,7 +1071,7 @@ html:not([data-theme='dark']) .dock-theme-icon--dark {
   }
 }
 
-html[data-theme='dark'] .bento-card::after {
+html[data-theme='dark'] .bento-card:not(.hero-portrait)::after {
   background: radial-gradient(
     24rem circle at var(--mx, 50%) var(--my, 50%),
     rgba(41, 151, 255, 0.11),
@@ -1032,6 +1085,31 @@ html[data-theme='dark'] .bento-card::after {
   flex-direction: column;
   justify-content: space-between;
   padding: var(--space-32);
+}
+
+// Honeycomb sheet drawn by phonon-lattice.js. It shows through the empty corner of
+// the card and fades out before it reaches the text.
+.hero-lattice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: radial-gradient(56% 8.8rem at 85% 2.8rem, #000 25%, transparent 100%);
+  mask-image: radial-gradient(56% 8.8rem at 85% 2.8rem, #000 25%, transparent 100%);
+}
+
+// Text sits above the sheet; the empty space beside it lets the pointer through.
+.hero-intro {
+  position: relative;
+  pointer-events: none;
+
+  > * {
+    width: fit-content;
+    max-width: 100%;
+    pointer-events: auto;
+  }
 }
 
 .hero-top-meta {
@@ -1085,7 +1163,8 @@ html[data-theme='dark'] .bento-card::after {
   gap: 0.35rem;
   padding: 0.3rem 0.8rem;
   border-radius: var(--radius-pill);
-  background: var(--color-primary-soft);
+  // Opaque base: the lattice runs behind this pill.
+  background: linear-gradient(var(--color-primary-soft), var(--color-primary-soft)) var(--color-surface);
   color: var(--color-primary-text);
   font-size: var(--text-12);
   font-weight: var(--weight-semibold);
@@ -1153,6 +1232,7 @@ html[data-theme='dark'] .bento-card::after {
 }
 
 .hero-actions-bar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1217,11 +1297,19 @@ html[data-theme='dark'] .bento-card::after {
   }
 }
 
-// Portrait Bento Widget Card
+// Portrait Bento Widget Card. Tilts towards the pointer like a tvOS poster.
 .hero-portrait {
   grid-column: span 4;
   padding: 0;
   min-height: 21rem;
+  transition: box-shadow var(--duration-base) var(--ease-out);
+
+  // Light glancing off the glass, instead of the blue sheen of other cards.
+  &::after {
+    z-index: 1;
+    background: radial-gradient(20rem circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.5), transparent 65%);
+    mix-blend-mode: soft-light;
+  }
 
   figure,
   picture {
@@ -1242,8 +1330,13 @@ html[data-theme='dark'] .bento-card::after {
     transition: transform 600ms var(--ease-out);
   }
 
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  // Extra size hides the photo's edges while it shifts behind the frame.
   &:hover .portrait {
-    transform: scale(1.035);
+    transform: scale(1.055);
   }
 }
 
@@ -1325,8 +1418,11 @@ html[data-theme='dark'] .bento-card::after {
   flex: 1 1 auto;
 }
 
+// Out of the flow, so that narrow cards keep their full width for the label.
 .metric-arrow {
-  align-self: flex-start;
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
   color: var(--color-text-subtle);
   font-size: 0.95rem;
   opacity: 0.65;
@@ -1345,6 +1441,44 @@ html[data-theme='dark'] .bento-card::after {
   line-height: 1.1;
   letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
+}
+
+// Digits roll up from three before their value (rollNumber in apple-ui.js).
+.number-roll {
+  display: inline-flex;
+}
+
+.number-roll-digit {
+  display: block;
+  height: 1.1em;
+  overflow: hidden;
+  line-height: 1.1;
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+
+  > span {
+    display: block;
+    color: inherit;
+    white-space: pre;
+    animation: number-roll 900ms var(--ease-out) both;
+  }
+
+  &:nth-child(2) > span {
+    animation-delay: 70ms;
+  }
+
+  &:nth-child(n + 3) > span {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes number-roll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-75%);
+  }
 }
 
 .metric-label {
@@ -1455,6 +1589,40 @@ html[data-theme='dark'] .bento-card::after {
     .icon-squircle {
       transform: scale(1.08) rotate(-4deg);
     }
+  }
+}
+
+// Stroke icon from focus_symbol.liquid. Redraws itself when the card is entered.
+.focus-symbol {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  path {
+    stroke-dasharray: 1 1;
+  }
+
+  &.is-drawing path {
+    animation: symbol-draw 640ms var(--ease-standard) both;
+
+    @for $i from 2 through 6 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 70ms};
+      }
+    }
+  }
+}
+
+@keyframes symbol-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -1723,8 +1891,10 @@ html[data-theme='dark'] .bento-card::after {
   border-radius: var(--radius-pill);
   background: var(--color-surface-sunken);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  touch-action: pan-y pinch-zoom; // sideways drags move the thumb
 }
 
+// Placed by apple-ui.js. Until then the active segment draws its own surface.
 .segmented-thumb {
   position: absolute;
   top: 0;
@@ -1735,15 +1905,15 @@ html[data-theme='dark'] .bento-card::after {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--color-border);
   pointer-events: none;
   opacity: 0;
-  transition:
-    transform var(--duration-spring) var(--ease-spring),
-    width var(--duration-spring) var(--ease-spring),
-    height var(--duration-spring) var(--ease-spring),
-    opacity var(--duration-fast) var(--ease-standard);
-}
 
-.segmented-thumb.is-ready {
-  opacity: 1;
+  &.is-ready {
+    opacity: 1;
+  }
+
+  &:not(.is-ready) ~ .segmented-btn.active {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
 }
 
 .segmented-btn {
@@ -1780,12 +1950,6 @@ html[data-theme='dark'] .bento-card::after {
     color: var(--color-text);
   }
 
-  // Fallback pill surface if thumb has not initialized
-  &.active.no-thumb {
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
-  }
-
   &:disabled {
     opacity: 0.42;
     cursor: not-allowed;
@@ -1811,6 +1975,41 @@ html[data-theme='dark'] .bento-card::after {
     background: var(--color-primary-soft);
     color: var(--color-primary-text);
   }
+}
+
+// While dragging, the label under the thumb lights up instead of the chosen one.
+.segmented-control.is-dragging {
+  cursor: grabbing;
+
+  .segmented-btn:not(.is-near) {
+    color: var(--color-text-muted);
+
+    .count {
+      background: var(--color-neutral-soft);
+      color: var(--color-text-muted);
+    }
+  }
+
+  .segmented-btn.is-near {
+    color: var(--color-text);
+  }
+}
+
+// Filtered lists: items that leave fade out on this layer (AppleMotion.reflow).
+.publications,
+.presentations {
+  position: relative;
+}
+
+.filter-ghosts {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
 }
 
 // --- Publications Page -------------------------------------------------------
@@ -2135,12 +2334,28 @@ html[data-theme='dark'] .bento-card::after {
       padding: 0;
     }
 
+    // Award, abstract and BibTeX panels open by growing a grid row, so they follow
+    // the real content height and can turn around halfway.
     .hidden {
+      display: grid;
+      grid-template-rows: 0fr;
+      max-height: none;
+      overflow: visible;
+      border: 0;
       font-size: var(--text-14);
       text-align: left;
+      visibility: hidden;
+      transition:
+        grid-template-rows 460ms var(--ease-glide),
+        visibility 0s linear 460ms;
 
-      &:not(.open) {
-        visibility: hidden;
+      &.open {
+        grid-template-rows: 1fr;
+        max-height: none;
+        visibility: visible;
+        transition:
+          grid-template-rows 460ms var(--ease-glide),
+          visibility 0s;
       }
 
       p {
@@ -2157,26 +2372,28 @@ html[data-theme='dark'] .bento-card::after {
       }
     }
 
-    .hidden.open {
+    .panel-clip {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-body {
+      position: relative;
       margin-top: var(--space-12);
     }
 
-    div.abstract.hidden,
-    div.award.hidden,
-    div.bibtex.hidden {
-      border: 0;
-    }
-
-    div.abstract.hidden.open,
-    div.award.hidden.open {
+    .abstract .panel-body,
+    .award .panel-body {
       padding: var(--space-16);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       background: var(--color-surface-muted);
     }
 
-    div.bibtex.hidden.open {
-      position: relative;
+    div.abstract.hidden,
+    div.award.hidden,
+    div.bibtex.hidden {
+      border: 0;
     }
   }
 }
@@ -2724,10 +2941,23 @@ ninja-keys {
   justify-content: center;
   padding: var(--space-24);
   overflow: auto;
-  background: var(--color-overlay);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  animation: sheet-fade var(--duration-fast) var(--ease-out);
+  background: none;
+
+  // Scrim on its own layer: it fades with the distance of the dragged card.
+  &::before {
+    position: fixed;
+    inset: 0;
+    background: var(--color-overlay);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: var(--scrim, 1);
+    content: '';
+  }
+
+  // On its way back to the trigger: the page below is usable again.
+  &.is-closing {
+    pointer-events: none;
+  }
 }
 
 .wechat-card {
@@ -2745,7 +2975,17 @@ ninja-keys {
   backdrop-filter: saturate(200%) blur(26px);
   box-shadow: var(--shadow-md);
   text-align: center;
-  animation: sheet-pop var(--duration-spring) var(--ease-spring);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  @media (min-height: 34rem) {
+    touch-action: none; // the whole card can be dragged
+  }
 
   img {
     width: 100%;
@@ -2776,26 +3016,6 @@ ninja-keys {
   margin: -0.5rem 0 0;
   color: var(--color-text-muted);
   font-size: var(--text-13);
-}
-
-@keyframes sheet-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes sheet-pop {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 // --- Footer ------------------------------------------------------------------
@@ -2836,21 +3056,57 @@ footer.site-footer {
 
 // --- Scroll Reveal Motion ----------------------------------------------------
 
-.apple-reveal {
-  opacity: 1;
-  transform: none;
-}
+// Screen only: on paper every block shows, whether or not it was scrolled to.
+@media screen {
+  html.js-reveal-ready .apple-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 540ms var(--ease-out),
+      transform 700ms var(--ease-glide);
 
-html.js-reveal-ready .apple-reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 540ms var(--ease-out),
-    transform 620ms var(--ease-out);
+    // Cards inside a block arrive one after another. `translate` leaves `transform`
+    // free for the hover lift, which keeps its own timing. The fallback delay is 1ms
+    // because the minifier strips the unit from 0ms, which voids the declaration.
+    .focus-card,
+    .journey-item {
+      opacity: 0;
+      translate: 0 16px;
+      transition:
+        opacity 520ms var(--ease-out) var(--reveal-delay, 1ms),
+        translate 700ms var(--ease-glide) var(--reveal-delay, 1ms),
+        transform var(--duration-base) var(--ease-spring),
+        box-shadow var(--duration-base) var(--ease-out);
+    }
 
-  &.is-visible {
-    opacity: 1;
-    transform: translateY(0);
+    // The timeline draws itself from the newest station downwards.
+    .journey-item::before {
+      transform: scaleY(0);
+      transform-origin: 50% 0;
+      transition: transform 620ms var(--ease-glide) var(--reveal-delay, 1ms);
+    }
+
+    @for $i from 2 through 6 {
+      .focus-card:nth-child(#{$i}),
+      .journey-item:nth-child(#{$i}) {
+        --reveal-delay: #{($i - 1) * 70ms};
+      }
+    }
+
+    &.is-visible {
+      opacity: 1;
+      transform: none;
+
+      .focus-card,
+      .journey-item {
+        opacity: 1;
+        translate: none;
+      }
+
+      .journey-item::before {
+        transform: none;
+      }
+    }
   }
 }
 
@@ -2890,6 +3146,13 @@ html.js-reveal-ready .apple-reveal {
   #navbar #search-toggle {
     width: 2.35rem;
     padding: 0;
+  }
+}
+
+// Narrow tablets: tighter links, so that the theme button stays on screen.
+@media (min-width: 768px) and (max-width: 819.98px) {
+  #navbar .nav-link {
+    padding-inline: 0.6rem !important;
   }
 }
 
@@ -2977,8 +3240,8 @@ html.js-reveal-ready .apple-reveal {
   }
 
   .metric-card {
-    padding: 0.75rem 0.85rem;
-    gap: 0.65rem;
+    padding: 0.75rem 0.7rem;
+    gap: 0.5rem;
   }
 
   .pub-stat,
@@ -3077,8 +3340,42 @@ html.js-reveal-ready .apple-reveal {
   }
 }
 
-// --- Theme Transition & Reduced Motion ---------------------------------------
+// --- Page & Theme Transitions ------------------------------------------------
 
+// Pages cross-fade into each other; navbar and dock look the same on both sides,
+// so they appear to stay. Browsers without support navigate as usual.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+// Theme reveal: the new snapshot opens through a soft-edged disc that apple-ui.js
+// grows from the theme button.
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-reveal::view-transition-new(root) {
+  mask-image: radial-gradient(closest-side, #000 80%, transparent 100%);
+  mask-repeat: no-repeat;
+  mask-size: 0 0;
+}
+
+html.theme-reveal,
+html.theme-reveal *,
+html.theme-reveal *::before,
+html.theme-reveal *::after {
+  transition: none !important;
+}
+
+// Cross-fade used where the reveal is not available.
 html.transition,
 html.transition *,
 html.transition *::before,
@@ -3087,7 +3384,6 @@ html.transition *::after {
     background-color 220ms var(--ease-standard),
     border-color 220ms var(--ease-standard),
     color 220ms var(--ease-standard) !important;
-  transition-delay: 0s !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3095,26 +3391,29 @@ html.transition *::after {
     scroll-behavior: auto;
   }
 
+  // 0.01ms instead of 0s: the minifier strips the unit from zero, which voids the rule.
   *,
   *::before,
   *::after {
+    animation-delay: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+    transition-delay: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .apple-reveal,
-  html.js-reveal-ready .apple-reveal {
-    opacity: 1 !important;
-    transform: none !important;
   }
 
   .bento-card:hover,
   .metric-card:hover,
   .focus-card:hover,
-  .dock-btn:hover {
+  .hero-portrait:hover .portrait {
     transform: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .hero-lattice {
+    display: none;
   }
 }
 
@@ -3137,6 +3436,7 @@ html.transition *::after {
   .apple-toast,
   #toc-sidebar,
   .segmented-control,
+  .hero-lattice,
   .hero-actions-bar,
   .cv-download,
   footer {

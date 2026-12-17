@@ -433,34 +433,46 @@
     {% if entry.award %}
       <!-- Hidden Award block -->
       <div class='award hidden d-print-inline'>
-        <p>{{ entry.award | markdownify }}</p>
+        <div class='panel-clip'>
+          <div class='panel-body'>{{ entry.award | markdownify }}</div>
+        </div>
       </div>
     {% endif %}
 
     {% if entry.abstract %}
       <!-- Hidden abstract block -->
       <div class='abstract hidden'>
-        <p>{{ entry.abstract }}</p>
+        <div class='panel-clip'>
+          <div class='panel-body'>
+            <p>{{ entry.abstract }}</p>
+          </div>
+        </div>
       </div>
     {% endif %}
 
     {% if entry.bibtex_show %}
       <!-- Hidden bibtex block -->
       <div class='bibtex hidden'>
-        <button type='button' class='bib-copy-btn' data-copy-bibtex aria-label='Copy BibTeX citation'>
-          <i class='ti ti-copy' aria-hidden='true'></i>Copy BibTeX
-        </button>
-        {% highlight bibtex %}
-        {{- entry.bibtex | hideCustomBibtex -}}
-        {% endhighlight %}
+        <div class='panel-clip'>
+          <div class='panel-body'>
+            <button type='button' class='bib-copy-btn' data-copy-bibtex aria-label='Copy BibTeX citation'>
+              <i class='ti ti-copy' aria-hidden='true'></i>Copy BibTeX
+            </button>
+            {% highlight bibtex %}
+            {{- entry.bibtex | hideCustomBibtex -}}
+            {% endhighlight %}
+          </div>
+        </div>
       </div>
     {% endif %}
 
     {% if entry.video and site.enable_video_embedding %}
       <!-- Hidden video block -->
       <div class='abstract hidden'>
-        <div style='text-align: center;'>
-          {% include video.liquid path=entry.video class="img-fluid rounded z-depth-1" controls=true %}
+        <div class='panel-clip'>
+          <div class='panel-body' style='text-align: center;'>
+            {% include video.liquid path=entry.video class="img-fluid rounded z-depth-1" controls=true %}
+          </div>
         </div>
       </div>
     {% endif %}

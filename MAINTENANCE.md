@@ -63,7 +63,7 @@ docker compose up -d --build   # 改了 Dockerfile / Gemfile 后强制重建
 - 头像图片：`assets/img/Imagephoto.jpg`（frontmatter 的 `profile.image`）
 - 首页采用 Apple Bento 模块化布局，全部核心区块均在 frontmatter 中维护（无需改模板）：
   - `eyebrow` / `subtitle` / `affiliation` / `lab_name` / `lab_url` / `location` / `status_text` / `tagline`：顶部名片区
-  - `research_areas`：研究方向 2×2 图标卡片（`title`、`icon`、`tint`、`summary`）
+  - `research_areas`：研究方向 2×2 图标卡片（`title`、`icon`、`tint`、`summary`）。`icon` 写 Tabler 图标名；要让新图标在悬停时逐笔重绘，把它的 SVG 路径加进 `_includes/focus_symbol.liquid`，没加的会显示为普通图标字体
   - `journey`：学术经历时间轴（`period`、`role`、`institution`、`icon`、`tint`）
 - 顶部指标栏（Citations / Publications / h-index / Presentations）自动从 `_data/scholar_stats.yml`、`_bibliography/papers.bib` 与 `_data/presentations.yml` 读取，无需手改
 
@@ -115,7 +115,7 @@ docker compose up -d --build   # 改了 Dockerfile / Gemfile 后强制重建
     abstract: "One-line summary."      # 可选
   ```
 - **Invited 报告使用深蓝实心标签和深蓝左侧细线**；Contributed 为浅蓝标签，Poster 为灰色标签。三者同属蓝色系，靠深浅区分
-- 页面顶部有一张 **世界地图**，按 `lat`/`lng` 显示参会位置，按类型着色。坐标可从 [latlong.net](https://www.latlong.net/) 或 Google Maps 右键获取
+- 页面顶部有一张 **世界地图**，按 `lat`/`lng` 显示参会位置，按类型着色，并跟随类型筛选增减图钉。写了坐标的报告，卡片里的地名可以点击，地图会飞到该处并打开详情。坐标可从 [latlong.net](https://www.latlong.net/) 或 Google Maps 右键获取
 - Slides PDF 放 `assets/pdf/talks/`（按需 `mkdir`）
 
 ### 2.5 写博客
@@ -434,36 +434,50 @@ _最后更新：2026-07-09_
 
 ## 7. 视觉样式维护（Apple 设计系统，2026-12）
 
-整站采用 Apple HIG 风格重构：系统原生 San Francisco 光学字体栈、半透明毛玻璃材质（`backdrop-filter`）、分层景深 Bento 卡片、SF 风格渐变圆角方图标（Tabler Icons）、物理弹簧微动效（`cubic-bezier(0.34, 1.56, 0.64, 1)`）与底部 macOS 风格悬浮 Dock。
+整站采用 Apple HIG 风格：系统原生 San Francisco 光学字体栈、半透明毛玻璃材质（`backdrop-filter`）、分层景深 Bento 卡片、SF 风格渐变圆角方图标（Tabler Icons）、可随时打断的弹簧动效与底部 macOS 风格悬浮 Dock。
 
 ### 文件分工
 
-- `_sass/_tokens.scss`：唯一的设计令牌来源（Apple 浅色 `#F5F5F7` / 深色 OLED `#000000` 画布、卡片层、毛玻璃透明度、语义图标色盘、字体、圆角、弹簧缓动），同时桥接 al-folio 原有 `--global-*` 变量。
-- `_sass/_academic.scss`：全站组件（毛玻璃导航栏、底部悬浮 Dock、灵动岛风格 Toast、Apple 胶囊按钮、Bento 首页、News 分组卡片、分段控制器、论文卡片、CV 卡片、博客、正文、毛玻璃弹窗、响应式、动效、打印）。
-- `_sass/_presentations.scss`：报告页（4 项统计卡片、类型分段筛选、地图外框、报告卡片与弹窗）。
-- `_includes/floating_dock.liquid`：全局底部悬浮操作 Dock（一键复制邮箱、Scholar、GitHub、全局微信弹窗入口、Spotlight 搜索、浅/深色切换、带环形滚动进度的回到顶部按钮）+ 动态 Toast 提示 + 全局微信毛玻璃弹窗。
-- `assets/js/apple-ui.js`：交互与微动效脚本（导航栏滚动景深、Dock 进度环与显隐、一键复制邮箱/BibTeX 与 Toast、iOS 分段控制器弹簧滑块、桌面端卡片光标微光、滚动入场动画）。
+- `_sass/_tokens.scss`：唯一的设计令牌来源（Apple 浅色 `#F5F5F7` / 深色 OLED `#000000` 画布、卡片层、毛玻璃透明度、语义图标色盘、字体、圆角、缓动曲线），同时桥接 al-folio 原有 `--global-*` 变量。
+- `_sass/_academic.scss`：全站组件（毛玻璃导航栏、底部悬浮 Dock、灵动岛风格 Toast、Apple 胶囊按钮、Bento 首页、News 分组卡片、分段控制器、论文卡片、CV 卡片、博客、正文、毛玻璃弹窗、入场动画、响应式、页面与主题过渡、减弱动效、打印）。
+- `_sass/_presentations.scss`：报告页（4 项统计卡片、类型分段筛选、地图外框与图钉、报告卡片与弹窗）。
+- `_includes/floating_dock.liquid`：全局底部悬浮操作 Dock、动态 Toast 提示和微信弹窗的 HTML，交互在 `apple-ui.js`。
+- `_includes/focus_symbol.liquid`：Research Focus 的四个图标，以内联 SVG 写出，悬停时逐笔重绘。
+- `assets/js/apple-motion.js`：弹簧引擎 `window.AppleMotion`，供其他脚本和页面调用。包含 `Spring`（从当前位置出发、保留速度、随时可改目标）、手势速度与惯性落点、边缘阻尼、`reflow()`（筛选后列表平滑重排）。没有外部依赖，静止时不占 CPU。
+- `assets/js/apple-ui.js`：全站交互（导航胶囊、Dock 放大镜、分段控制器、微信弹窗、主题扩散、Toast、复制按钮、头像倾斜、数字滚动、滚动入场）。
+- `assets/js/phonon-lattice.js`：首页名片右上角的石墨烯晶格，只在首页加载。每个原子与三个近邻用弹簧相连，按压后波纹沿晶格传开。力度、颜色、视角等参数都在文件顶部。
 - `assets/fonts/clean/`：保留 Roboto / Inconsolata 自托管字体，供非 Apple 平台（Linux / Windows）无缝回退；macOS / iOS 直接渲染原生 SF Pro 与 SF Mono。
 
 ### 组件约定
 
-- **首页（`_layouts/about.liquid` + `_pages/about.md`）**：Hero Bento（身份主卡 + 头像挂件卡）→ 4 项动态学术指标卡 → Research Focus 2×2 图标卡 → Journey 时间轴与 Recent News 并排分组卡。
-- **顶部导航（`_includes/header.liquid`）**：毛玻璃吸顶栏、带原子徽章的品牌标识、图标胶囊导航项、`Search ⌘K` Spotlight 触发胶囊与外观切换按钮。
-- **底部悬浮 Dock（`_includes/floating_dock.liquid`）**：悬停时带 macOS Dock 弹簧放大、邻近图标微抬（`:has()`）与悬浮提示胶囊；向下滚动超过 200px 后平滑滑出带实时滚动进度环的回到顶部按钮。
-- **论文页（`_pages/publications.md` + `_layouts/bib.liquid`）**：4 项指标卡片、带弹簧滑块的作者角色分段筛选器、悬浮抬升的圆角论文卡片、带图标的操作胶囊及 BibTeX 一键复制按钮。
-- **报告页（`_pages/teaching.md`）**：顶部 4 项统计卡片 + 类型分段筛选器；保留同色系蓝色深浅区分（Invited 深蓝实心标签与左侧高亮条，深色模式切为高对比度浅蓝；Contributed 浅蓝标签；Poster 灰色标签）；地图与弹窗配色同步。
-- **可访问性与减动效**：所有正文与链接满足 WCAG 2.2 AA 对比度（链接蓝 `#0066CC` 5.57:1，主按钮 `#0071E3` 白字 4.78:1）；开启系统 `prefers-reduced-motion: reduce` 时自动关闭全部弹簧动画、入场位移、光标微光与脉冲动画。
+- **首页（`_layouts/about.liquid` + `_pages/about.md`）**：Hero Bento（带晶格的身份主卡 + 可倾斜的头像卡）→ 4 项动态学术指标卡 → Research Focus 2×2 图标卡 → Journey 时间轴与 Recent News 并排分组卡。
+- **顶部导航（`_includes/header.liquid`）**：毛玻璃吸顶栏、带原子徽章的品牌标识、图标胶囊导航项、`Search ⌘K` Spotlight 触发胶囊与外观切换按钮。当前页胶囊会滑向点击的链接，灰色胶囊跟随鼠标。
+- **底部悬浮 Dock（`_includes/floating_dock.liquid`）**：图标随鼠标距离放大并推开邻居，点击时弹跳一次；向下滚动超过 200px 后出现带进度环的回到顶部按钮；手机上向下阅读时自动收起，往回滑一点就出现。
+- **论文页（`_pages/publications.md` + `_layouts/bib.liquid`）**：4 项指标卡片、可点可拖可甩的作者角色分段筛选器、论文卡片、带图标的操作胶囊及 BibTeX 一键复制按钮。摘要、BibTeX 面板按真实高度展开，中途可以反向。
+- **报告页（`_pages/teaching.md`）**：顶部 4 项统计卡片 + 类型分段筛选器；保留同色系蓝色深浅区分（Invited 深蓝实心标签与左侧高亮条，深色模式切为高对比度浅蓝；Contributed 浅蓝标签；Poster 灰色标签）；地图与弹窗配色同步。图钉跟随筛选，悬停报告卡片时对应图钉抬起。
+- **微信弹窗**：从触发按钮处展开，可以拖动，甩开即关闭并回到按钮；也可用 Esc、Close 或点击空白处关闭。
+- **可访问性与减动效**：所有正文与链接满足 WCAG 2.2 AA 对比度（链接蓝 `#0066CC` 5.57:1，主按钮 `#0071E3` 白字 4.78:1）。系统开启“减弱动态效果”时，弹簧直接到终点，晶格静止，倾斜、光标微光、入场和页面过渡全部关闭；开启“降低透明度”时毛玻璃变为实色。
+
+### 动效约定
+
+- **跟随鼠标或手指的属性用 `AppleMotion.Spring`，不要再给它加 CSS `transition`**，否则两者会互相拖拽。只有悬停变色、淡入淡出这类不需要打断的效果才用 CSS。
+- `damping` 默认 1（不回弹），只有甩、抛这类带速度的手势才用 0.8 左右。`response` 是到达目标的大致秒数，常用 0.3–0.4。
+- 位移写 `translate`，不要写进 `transform`：浏览器先算独立的 `scale`，会把 `transform` 里的位移一起缩放。
+- 跟随鼠标的新效果先过 `mayChase(event)` 判断（只对鼠标生效，减弱动效时关闭）。
 
 ### 已知陷阱
 
 - **不要在 `calc()` 里写 `var(--…)`。** `jekyll-minifier`（`cssminify2`）会破坏其中的自定义属性名；组合长度统一放在 `_tokens.scss` 顶部的 Sass 变量里计算。
-- **PurgeCSS 动态类名：** 线上部署会清理 HTML/JS 中未出现的类。所有由 JS 切换的状态类（如 `is-scrolled`、`dock-top-visible`、`toast-visible`、`has-copied`、`is-ready`、`is-visible`、`js-reveal-ready`）必须原样出现在 `assets/js/apple-ui.js` 中。
+- **时间不要写 `0s` 或 `0ms`。** 同一个压缩器会去掉 `animation-delay: 0s` 和 `var(--x, 0ms)` 里的单位，整条声明随之失效；写 `1ms` 或 `0.01ms`。
+- **不要给导航栏或 Dock 加 `view-transition-name`。** Chromium 会因此关掉它们的毛玻璃模糊。
+- **PurgeCSS 动态类名：** 线上部署会清理 HTML/JS 中未出现的类。所有由 JS 切换的类必须以完整字符串出现在 `assets/js/*.js` 或页面脚本里，不要拼接类名。目前有 `is-scrolled`、`is-tucked`、`dock-top-visible`、`has-pills`、`is-ready`、`is-dragging`、`is-near`、`is-closing`、`is-drawing`、`theme-reveal`、`toast-visible`、`has-copied`、`number-roll`、`number-roll-digit`、`js-reveal-ready`、`is-visible`，以及报告页的 `pin-marker`、`pin-body`、`is-called`、`is-out`。
 - **第三方组件的 `span` 颜色覆盖：** al-folio 的 `_base.scss` 会给 `span` 设正文色。所有彩色胶囊内的 `span` 需继承 `color: inherit`，Leaflet 地图控件保留 `#presentations-map a span { color: inherit }`。
 - **只改 `_sass/` 的推送不会触发部署：** `deploy.yml` 监听路径不含 `.scss`，需与其他文件一并提交或在 Actions 页面手动运行 “Deploy site”。
 
 ### 修改后的检查清单
 
-1. `docker compose up -d`，打开 <http://localhost:8080>，等待增量构建完成（约 7–10 秒）。
+1. `docker compose up -d`，打开 <http://localhost:8080>，等待增量构建完成（约 10 秒）。
 2. 检查桌面（1280px+）、平板（768px）和手机（360–390px）以及深色模式。
-3. 测试互动：点击复制邮箱（触发顶部 Toast）、切换分段筛选器（滑块平滑跟随）、滚动页面查看 Dock 进度环、点击微信图标打开弹窗并用 Esc 关闭。
-4. 在副本上跑 `npx purgecss` 确认动态样式未被误删，并检查编译后 CSS 无损坏的 `calc(var( -`。
+3. 测试互动：在首页晶格上移动和点按；鼠标扫过 Dock；点击复制邮箱（触发顶部 Toast）；点击、拖动分段筛选器；打开微信弹窗后拖动、甩开，再用 Esc 关一次；切换深浅色；在报告页点击地名。
+4. 在系统设置里打开“减弱动态效果”，确认内容完整、没有位移动画。
+5. 在副本上跑 `npx purgecss` 确认动态样式未被误删，并检查编译后 CSS 无损坏的 `calc(var( -`。

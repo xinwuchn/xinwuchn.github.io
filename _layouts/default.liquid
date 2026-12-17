@@ -72,10 +72,13 @@
     {% include scripts/pseudocode.liquid %}
     {% include scripts/analytics.liquid %}
     {% include scripts/progressBar.liquid %}
-    {% include scripts/wechatModal.liquid %}
     {% include scripts/imageLayouts.liquid %}
     {% include scripts/jekyll_tabs.liquid %}
     {% include scripts/search.liquid %}
+    <script defer src="{{ '/assets/js/apple-motion.js' | relative_url | bust_file_cache }}"></script>
     <script defer src="{{ '/assets/js/apple-ui.js' | relative_url | bust_file_cache }}"></script>
+    {% if page.layout == 'about' %}
+      <script defer src="{{ '/assets/js/phonon-lattice.js' | relative_url | bust_file_cache }}"></script>
+    {% endif %}
   </body>
 </html>

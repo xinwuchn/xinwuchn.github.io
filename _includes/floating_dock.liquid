@@ -117,7 +117,7 @@
 </div>
 
 {% if site.wechat_qr %}
-  <!-- Global Frosted WeChat Sheet -->
+  <!-- Global frosted WeChat sheet, opened by any [data-wechat-trigger] (initSheet in apple-ui.js) -->
   <div id="WeChatMod" class="wechat-modal" role="dialog" aria-modal="true" aria-labelledby="WeChatTitle" hidden>
     <div class="wechat-card">
       <div class="wechat-header">
@@ -132,6 +132,7 @@
         alt="WeChat QR code"
         id="WeChatQR"
         loading="lazy"
+        draggable="false"
       >
       <button type="button" class="btn-apple btn-apple--soft wechat-close">
         <i class="ti ti-x" aria-hidden="true"></i>

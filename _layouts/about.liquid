@@ -18,7 +18,8 @@ layout: default
     <!-- Hero Bento Row -->
     <section class="bento-hero" aria-label="Introduction">
       <header class="bento-card hero-identity">
-        <div>
+        <canvas class="hero-lattice" aria-hidden="true"></canvas>
+        <div class="hero-intro">
           <div class="hero-top-meta">
             <span class="status-pill">
               <span class="status-dot" aria-hidden="true"></span>
@@ -187,7 +188,7 @@ layout: default
           {% for area in page.research_areas %}
             <div class="bento-card focus-card">
               <span class="icon-squircle icon-squircle--{{ area.tint | default: 'blue' }}" aria-hidden="true">
-                <i class="ti {{ area.icon }}"></i>
+                {% include focus_symbol.liquid icon=area.icon %}
               </span>
               <div class="focus-content">
                 <h3 class="focus-title">{{ area.title }}</h3>

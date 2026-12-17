@@ -18,7 +18,7 @@ nav_order: 2
         <span class="icon-squircle icon-squircle--sm icon-squircle--blue" aria-hidden="true"><i class="ti ti-books"></i></span>
       </div>
       <div>
-        <dd id="pub-total">–</dd>
+        <dd id="pub-total">{% bibliography_count %}</dd>
         <dt>Publications</dt>
       </div>
     </div>
@@ -79,6 +79,7 @@ nav_order: 2
 </div>
 
 <div class="publications">
+<ol class="bibliography filter-ghosts" aria-hidden="true" inert></ol>
 
 {% bibliography %}
 
@@ -95,9 +96,10 @@ nav_order: 2
       var container = document.querySelector('.publications');
       if (!container) return;
       var entries = Array.prototype.slice.call(container.querySelectorAll('.publication-entry'));
-
-      var totalEl = document.getElementById('pub-total');
-      if (totalEl) totalEl.textContent = entries.length;
+      var lists = Array.prototype.slice.call(container.querySelectorAll('ol.bibliography:not(.filter-ghosts)'));
+      // Everything that moves when the filter changes, down to the footer.
+      var movers = Array.prototype.slice.call(container.querySelectorAll('h2.bibliography, ol.bibliography > li'));
+      movers.push(document.querySelector('footer.site-footer'));
 
       var roles = ['role-first', 'role-cofirst', 'role-corresponding', 'role-collaborator'];
       var counts = { all: entries.length };
@@ -126,7 +128,7 @@ nav_order: 2
           var show = (filter === 'all') || e.classList.contains(filter);
           li.style.display = show ? '' : 'none';
         });
-        container.querySelectorAll('ol.bibliography').forEach(function (ol) {
+        lists.forEach(function (ol) {
           var anyVisible = Array.prototype.some.call(ol.children, function (li) {
             return li.style.display !== 'none';
           });
@@ -146,7 +148,9 @@ nav_order: 2
           });
           btn.classList.add('active');
           btn.setAttribute('aria-pressed', 'true');
-          applyFilter(btn.getAttribute('data-filter'));
+          window.AppleMotion.reflow(container, movers, function () {
+            applyFilter(btn.getAttribute('data-filter'));
+          });
           if (window.updateSegmentedControls) window.updateSegmentedControls();
         });
       });

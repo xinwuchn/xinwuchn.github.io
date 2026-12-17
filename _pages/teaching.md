@@ -11,6 +11,7 @@ nav_order: 3
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <div class="presentations">
+<div class="filter-ghosts" aria-hidden="true" inert></div>
 
 {% if site.data.presentations and site.data.presentations != empty %}
 {% assign total_talks = site.data.presentations | size %}
@@ -76,6 +77,9 @@ nav_order: 3
 (function () {
   const data = {{ site.data.presentations | jsonify }};
   const mapEl = document.getElementById('presentations-map');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Filled in once the map has loaded; the list below also works without it.
+  let showOnMap = function () {};
   if (typeof L !== 'undefined' && mapEl) {
     const fallback = mapEl.querySelector('.map-fallback');
     if (fallback) fallback.remove();
@@ -102,7 +106,7 @@ nav_order: 3
     };
     const typeRank = { invited: 0, contributed: 1, poster: 2 };
 
-    function pinIcon(color, count) {
+    function pinSvg(color, count) {
       const gid = 'g-' + color.replace('#', '');
       let svg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 40" width="28" height="40">' +
@@ -122,43 +126,15 @@ nav_order: 3
           '<circle cx="22" cy="6" r="6" fill="white" stroke="' + color + '" stroke-width="1.5"/>' +
           '<text x="22" y="8.6" text-anchor="middle" font-family="-apple-system,Arial,sans-serif" font-size="8" font-weight="700" fill="' + color + '">' + count + '</text>';
       }
-      svg += '</svg>';
-      return L.divIcon({
-        html: svg,
-        className: 'pin-marker',
-        iconSize: [28, 40],
-        iconAnchor: [14, 38],
-        popupAnchor: [0, -34]
-      });
+      return svg + '</svg>';
     }
 
-    const groups = {};
-    data.forEach(function (t) {
-      if (t.lat == null || t.lng == null) return;
-      const key = t.lat.toFixed(3) + ',' + t.lng.toFixed(3);
-      if (!groups[key]) groups[key] = { lat: t.lat, lng: t.lng, items: [] };
-      groups[key].items.push(t);
-    });
-    const bounds = [];
-    Object.keys(groups).forEach(function (key) {
-      const g = groups[key];
-      g.items.sort(function (a, b) {
-        const r = (typeRank[a.type] ?? 9) - (typeRank[b.type] ?? 9);
-        if (r !== 0) return r;
-        return (b.date || '').toString().localeCompare((a.date || '').toString());
-      });
-      const dominant = g.items[0].type;
-      const color = colorMap[dominant] || colorMap.contributed;
-      const marker = L.marker([g.lat, g.lng], {
-        icon: pinIcon(color, g.items.length),
-        title: g.items[0].location,
-        alt: g.items[0].location
-      }).addTo(map);
+    function popupHtml(items) {
       let html = '<div class="map-popup">';
-      if (g.items.length > 1) {
-        html += '<div class="map-popup-head">' + g.items[0].location + ' &middot; ' + g.items.length + ' presentations</div>';
+      if (items.length > 1) {
+        html += '<div class="map-popup-head">' + items[0].location + ' &middot; ' + items.length + ' presentations</div>';
       }
-      g.items.forEach(function (t) {
+      items.forEach(function (t) {
         const dateStr = (t.date || '').toString().substring(0, 7);
         html +=
           '<div class="map-popup-item">' +
@@ -168,13 +144,112 @@ nav_order: 3
             '<span class="map-popup-venue">' + t.conference + '</span>' +
           '</div>';
       });
-      html += '</div>';
-      marker.bindPopup(html, { maxWidth: 320 });
-      bounds.push([g.lat, g.lng]);
-    });
-    if (bounds.length > 0) {
-      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 5 });
+      return html + '</div>';
     }
+
+    // One pin per place, coloured by its most prominent talk.
+    const placeKey = function (lat, lng) { return Number(lat).toFixed(3) + ',' + Number(lng).toFixed(3); };
+    const groups = {};
+    data.forEach(function (t) {
+      if (t.lat == null || t.lng == null) return;
+      const key = placeKey(t.lat, t.lng);
+      if (!groups[key]) groups[key] = { lat: t.lat, lng: t.lng, items: [] };
+      groups[key].items.push(t);
+    });
+    const pins = Object.keys(groups).map(function (key, index) {
+      const pin = groups[key];
+      pin.items.sort(function (a, b) {
+        const r = (typeRank[a.type] ?? 9) - (typeRank[b.type] ?? 9);
+        if (r !== 0) return r;
+        return (b.date || '').toString().localeCompare((a.date || '').toString());
+      });
+      pin.marker = L.marker([pin.lat, pin.lng], {
+        icon: L.divIcon({
+          html: '<span class="pin-body" style="animation-delay: ' + (300 + index * 45) + 'ms"></span>',
+          className: 'pin-marker',
+          iconSize: [28, 40],
+          iconAnchor: [14, 38],
+          popupAnchor: [0, -34]
+        }),
+        title: pin.items[0].location,
+        alt: pin.items[0].location
+      }).bindPopup('', { maxWidth: 320 }).addTo(map);
+      pin.el = pin.marker.getElement();
+      return pin;
+    });
+
+    // Pins follow the talk filter: recoloured, recounted, or folded away.
+    const updatePins = function (type) {
+      const points = [];
+      pins.forEach(function (pin) {
+        const items = pin.items.filter(function (t) { return type === 'all' || t.type === type; });
+        pin.el.classList.toggle('is-out', !items.length);
+        pin.el.tabIndex = items.length ? 0 : -1;
+        if (!items.length) {
+          pin.marker.closePopup();
+          return;
+        }
+        pin.el.querySelector('.pin-body').innerHTML = pinSvg(colorMap[items[0].type] || colorMap.contributed, items.length);
+        pin.marker.setPopupContent(popupHtml(items));
+        points.push([pin.lat, pin.lng]);
+      });
+      return points;
+    };
+    const frame = { padding: [30, 30], maxZoom: 5 };
+    const allPoints = updatePins('all');
+    if (allPoints.length) map.fitBounds(allPoints, frame);
+
+    // The place the map is flying to; its popup opens once the map has landed.
+    let destination = null;
+    map.on('moveend', function () {
+      const pin = destination;
+      destination = null;
+      if (pin) pin.marker.openPopup();
+    });
+    map.on('dragstart', function () { destination = null; });
+
+    const flyToPin = function (pin) {
+      const zoom = Math.max(map.getZoom(), 5);
+      const alreadyThere = map.getZoom() === zoom && map.getBounds().pad(-0.2).contains([pin.lat, pin.lng]);
+      destination = null;
+      if (alreadyThere) {
+        pin.marker.openPopup();
+        return;
+      }
+      map.closePopup();
+      destination = pin;
+      map.flyTo([pin.lat, pin.lng], zoom, { duration: 1.1, animate: !reducedMotion.matches });
+    };
+
+    showOnMap = function (type) {
+      destination = null;
+      const points = updatePins(type);
+      if (points.length) {
+        map.flyToBounds(points, Object.assign({ duration: 0.9, animate: !reducedMotion.matches }, frame));
+      }
+    };
+
+    // Talk cards and pins point at each other: hovering a card lifts its pin, and
+    // the place name flies the map there.
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('[data-place]').forEach(function (label) {
+        const pin = groups[placeKey.apply(null, label.dataset.place.split(','))];
+        if (!pin) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = label.className;
+        button.title = 'Show on map';
+        button.textContent = label.textContent.trim();
+        label.replaceWith(button);
+        button.addEventListener('click', function () {
+          mapEl.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+          flyToPin(pin);
+        });
+        const card = button.closest('.talk');
+        card.addEventListener('pointerenter', function () { pin.el.classList.add('is-called'); });
+        card.addEventListener('pointerleave', function () { pin.el.classList.remove('is-called'); });
+      });
+    });
   }
 
   // Interactive segmented talk filter
@@ -182,6 +257,10 @@ nav_order: 3
     const filterButtons = Array.prototype.slice.call(document.querySelectorAll('.talk-filter'));
     const talkCards = Array.prototype.slice.call(document.querySelectorAll('.talk'));
     const yearGroups = Array.prototype.slice.call(document.querySelectorAll('.talk-year-group'));
+    // Everything that moves when the filter changes, down to the footer.
+    const movers = Array.prototype.slice.call(
+      document.querySelectorAll('.year-heading, .talk, footer.site-footer')
+    );
 
     function applyTalkFilter(type) {
       talkCards.forEach(function (card) {
@@ -208,7 +287,11 @@ nav_order: 3
         });
         btn.classList.add('active');
         btn.setAttribute('aria-pressed', 'true');
-        applyTalkFilter(btn.getAttribute('data-talk-filter'));
+        const type = btn.getAttribute('data-talk-filter');
+        window.AppleMotion.reflow(document.querySelector('.presentations'), movers, function () {
+          applyTalkFilter(type);
+        });
+        showOnMap(type);
         if (window.updateSegmentedControls) window.updateSegmentedControls();
       });
     });
@@ -248,7 +331,7 @@ nav_order: 3
           </span>
           <span class="talk-meta-item">
             <i class="ti ti-map-pin" aria-hidden="true"></i>
-            <span>{{ t.location }}</span>
+            <span class="talk-place" {% if t.lat and t.lng %}data-place="{{ t.lat }},{{ t.lng }}"{% endif %}>{{ t.location }}</span>
           </span>
         </div>
         {% if t.abstract %}<div class="talk-abstract"><em>{{ t.abstract }}</em></div>{% endif %}

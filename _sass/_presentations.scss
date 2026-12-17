@@ -313,6 +313,28 @@
     }
   }
 
+  .talk-place {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  // Becomes a button once the map has loaded.
+  button.talk-place {
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-decoration-thickness: 1.25px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-primary-text);
+      text-decoration-color: currentColor;
+    }
+  }
+
   .talk-abstract {
     margin-top: var(--space-8);
     padding-top: var(--space-8);
@@ -330,13 +352,49 @@
   background: transparent;
 }
 
-.pin-marker svg {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
-  transition: transform var(--duration-fast) var(--ease-spring);
+// Leaflet moves the marker itself, so all motion lives on the body inside it. Pins
+// drop in once, then scale with the filter and lift when their talk is hovered.
+.pin-body {
+  display: block;
+  transform-origin: 50% 95%;
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    scale var(--duration-base) var(--ease-spring),
+    opacity var(--duration-fast) var(--ease-standard);
+  animation: pin-drop 620ms var(--ease-spring) backwards;
+
+  svg {
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+  }
 }
 
-.pin-marker:hover svg {
-  transform: scale(1.12) translateY(-2px);
+.pin-marker:hover .pin-body {
+  transform: scale(1.12);
+}
+
+.pin-marker.is-called .pin-body {
+  transform: translateY(-9px) scale(1.18);
+}
+
+.pin-marker.is-out {
+  pointer-events: none;
+
+  .pin-body {
+    scale: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    translate: 0 -44px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 // Keep Leaflet's zoom (+/−) and popup-close (×) glyphs readable in dark mode.
